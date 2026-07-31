@@ -99,8 +99,12 @@ ul.body-list li{margin-bottom:.4rem;}
 .notebook-card{background:#fdfdfb;border:1px solid #e6e2d8;border-radius:12px;padding:1.4rem 1.6rem;margin-bottom:1.3rem;box-shadow:0 2px 6px rgba(0,0,0,.04);}
 .notebook-title{width:100%;border:none;background:transparent;outline:none;font-family:'Noto Serif TC',serif;font-weight:700;font-size:1.05rem;color:#222;padding-bottom:.5rem;border-bottom:1px solid #eee;margin-bottom:.7rem;}
 .notebook-title::placeholder{font-weight:400;color:#bbb;}
-.notebook-source{width:100%;border:none;background:#f7f6f2;border-radius:6px;outline:none;font-family:inherit;font-size:.8rem;color:#a1663a;padding:.5rem .7rem;margin-bottom:.8rem;}
+.notebook-source{width:100%;border:none;background:#f7f6f2;border-radius:6px;outline:none;font-family:inherit;font-size:.8rem;color:#a1663a;padding:.5rem .7rem;}
 .notebook-source::placeholder{color:#bbb;}
+.notebook-source-row{display:flex;align-items:center;gap:.5rem;background:#f7f6f2;border-radius:6px;margin-bottom:.8rem;padding-right:.6rem;}
+.notebook-source-row .notebook-source{background:transparent;flex:1;}
+.notebook-source-link{font-size:.78rem;color:#c0614a;text-decoration:none;white-space:nowrap;font-weight:600;padding:.3rem .5rem;border-radius:5px;transition:.15s;}
+.notebook-source-link:hover{background:#eee0d5;}
 .notebook-content{width:100%;min-height:100px;border:none;background:transparent;resize:vertical;outline:none;font-family:'Noto Serif TC',serif;font-size:.9rem;line-height:1.75;color:#3a3428;}
 .notebook-content::placeholder{color:#ccc;}
 .notebook-foot{display:flex;justify-content:space-between;align-items:center;margin-top:.8rem;padding-top:.7rem;border-top:1px dashed #eee;}
@@ -262,9 +266,9 @@ ul.body-list li{margin-bottom:.4rem;}
   <button class="nav-btn" onclick="showSection('roadmap', this)">17週地圖</button>
   <button class="nav-btn" onclick="showSection('content', this)">每週教材</button>
   <button class="nav-btn" onclick="showSection('pastexams', this)">歷屆真題</button>
-  <button class="nav-btn" onclick="showSection('notebook', this)">我的筆記</button>
   <button class="nav-btn" onclick="showSection('analysis', this)">答題分析</button>
-  <button class="nav-btn" onclick="showSection('review', this)">複習牆</button>
+  <button class="nav-btn" onclick="showSection('notebook', this)">我的筆記</button>
+  <button class="nav-btn" onclick="showSection('review', this)">複習便利貼</button>
   <button class="nav-btn" onclick="showSection('tracker', this)">進度追蹤</button>
   <button class="nav-btn" onclick="showSection('examday', this)">考前衝刺</button>
   <button class="nav-btn" onclick="signOutUser()" style="margin-left:auto;color:#999;">登出</button>
@@ -1890,7 +1894,7 @@ ul.body-list li{margin-bottom:.4rem;}
 
     <div class="key-insight">
       <div class="ki-label">科目一總複習提醒</div>
-      <p>走到這裡，科目一的四大骨架已經齊全：<strong>①AI基礎與治理法規　②資料處理　③機器學習原理　④模型評估</strong>。建議這週結束後，回到「複習牆」把週1-12累積的便利貼全部掃過一次，抓出還沒穩定在70%以上的主題。</p>
+      <p>走到這裡，科目一的四大骨架已經齊全：<strong>①AI基礎與治理法規　②資料處理　③機器學習原理　④模型評估</strong>。建議這週結束後，回到「複習便利貼」把週1-12累積的便利貼全部掃過一次，抓出還沒穩定在70%以上的主題。</p>
     </div>
 
     <div class="exit-box">
@@ -2615,7 +2619,7 @@ ul.body-list li{margin-bottom:.4rem;}
       <div class="ki-label">⏱ 建議作答時間安排</div>
       <p>正式考試每科<strong>75分鐘</strong>、電腦測驗。這週練習建議完整模擬考試當天流程：<strong>科目一75分鐘 → 休息15分鐘 → 科目二75分鐘</strong>，總計約2小時45分鐘，一次做完最能練出考場的節奏感與體力分配；如果時間真的抓不出一整段，也可以拆成兩天，但每一科務必獨立計時75分鐘，不要分段作答或無限時慢慢寫，否則練不出時間壓力下的判斷速度。</p>
     </div>
-    <div class="highlight"><strong>作答建議：</strong>先掃過全部題目，簡單的先作答，情境題較長的先標記，最後再回頭處理，避免卡在單一題耗時過久。考完務必回到「複習牆」把錯的概念補回去，並記錄下錯題對應的週次主題。</div>
+    <div class="highlight"><strong>作答建議：</strong>先掃過全部題目，簡單的先作答，情境題較長的先標記，最後再回頭處理，避免卡在單一題耗時過久。考完務必回到「複習便利貼」把錯的概念補回去，並記錄下錯題對應的週次主題。</div>
 
     <h3 class="section-h">🎯 科目一完整模擬考·回合一（50題）</h3>
     <p class="body">⏱ 建議計時 <strong>75分鐘</strong>。涵蓋週1-12＋第12B週的全部主題：AI基礎分類、治理法規、資料處理、機器學習原理、模型評估、深度學習模型架構、AI Agent概念。</p>
@@ -2676,7 +2680,7 @@ ul.body-list li{margin-bottom:.4rem;}
 
     <div class="key-insight" style="margin-top:2rem;">
       <div class="ki-label">兩科總複習提醒</div>
-      <p>做完這份模考後，建議做一次完整的總複習：回到「複習牆」把17週累積的所有便利貼掃過一次，回到「答題分析」確認每個主題的正確率是否都穩定在70%以上。低於70%的主題，回到對應的週次教材重新看一次重點跟陷阱區塊。四份模考（科目一×2、科目二×2）的答題分析都會留在「答題分析」頁籤，可以互相比對回合一到回合二的進步幅度。</p>
+      <p>做完這份模考後，建議做一次完整的總複習：回到「複習便利貼」把17週累積的所有便利貼掃過一次，回到「答題分析」確認每個主題的正確率是否都穩定在70%以上。低於70%的主題，回到對應的週次教材重新看一次重點跟陷阱區塊。四份模考（科目一×2、科目二×2）的答題分析都會留在「答題分析」頁籤，可以互相比對回合一到回合二的進步幅度。</p>
     </div>
   </div>
   </div>
@@ -2777,6 +2781,29 @@ ul.body-list li{margin-bottom:.4rem;}
 
 </section>
 
+<!-- ANALYSIS -->
+<section class="section" id="section-analysis">
+  <div class="chapter-header" style="background:#f0f0ec;">
+    <span class="chapter-label">答題分析</span>
+    <h2>正確率追蹤儀表板</h2>
+    <p class="subtitle">目標是穩定壓在70-80%以上，不追求滿分。每次小考/模考完成後，紀錄會自動加到下面這份清單。</p>
+  </div>
+  <div class="content">
+    <div class="target-band">
+      <div class="target-chip t-risk">⚠️ 危險區<strong>&lt;70%</strong>需回頭複習該週教材</div>
+      <div class="target-chip t-target">🎯 目標區<strong>70-85%</strong>維持這個水準即可，別再多花時間衝高分</div>
+      <div class="target-chip t-pass">✅ 安全區<strong>&gt;85%</strong>這科可以少花點時間，資源挪去別科</div>
+    </div>
+
+    <h3 class="section-h">📊 歷屆真題 × 模考回合 答對率總覽</h3>
+    <p class="body">只抓「歷屆真題」跟「週16/17模考」這幾份重量級試卷的最新一次作答結果，跟下面一堆每週小考混在一起的清單分開看。</p>
+    <div id="bigExamSummary"></div>
+
+    <h3 class="section-h" style="margin-top:2.5rem;">歷次作答紀錄（含所有小考與模考）</h3>
+    <div id="attemptList"></div>
+  </div>
+</section>
+
 <!-- MY NOTEBOOK -->
 <section class="section" id="section-notebook">
   <div class="chapter-header" style="background:#eaf0ec;">
@@ -2791,29 +2818,11 @@ ul.body-list li{margin-bottom:.4rem;}
   </div>
 </section>
 
-<!-- ANALYSIS -->
-<section class="section" id="section-analysis">
-  <div class="chapter-header" style="background:#f0f0ec;">
-    <span class="chapter-label">答題分析</span>
-    <h2>正確率追蹤儀表板</h2>
-    <p class="subtitle">目標是穩定壓在70-80%以上，不追求滿分。每次小考/模考完成後，紀錄會自動加到下面這份清單。</p>
-  </div>
-  <div class="content">
-    <div class="target-band">
-      <div class="target-chip t-risk">⚠️ 危險區<strong>&lt;70%</strong>需回頭複習該週教材</div>
-      <div class="target-chip t-target">🎯 目標區<strong>70-85%</strong>維持這個水準即可，別再多花時間衝高分</div>
-      <div class="target-chip t-pass">✅ 安全區<strong>&gt;85%</strong>這科可以少花點時間，資源挪去別科</div>
-    </div>
-    <h3 class="section-h">歷次作答紀錄</h3>
-    <div id="attemptList"></div>
-  </div>
-</section>
-
 <!-- REVIEW WALL -->
 <section class="section" id="section-review">
   <div class="chapter-header" style="background:#f5ede0;">
     <span class="chapter-label">Review Wall</span>
-    <h2>複習牆</h2>
+    <h2>複習便利貼</h2>
     <p class="subtitle">把你在各個頁面貼的便利貼全部彙整在這裡，依頁面分組，方便考前快速掃過所有重點與疑問。可以直接在這裡編輯或刪除，會同步回原本的頁面。</p>
   </div>
   <div class="content">
@@ -2967,7 +2976,7 @@ function importBackup(event) {
   event.target.value = '';
 }
 
-const sections = ['cover','overview','roadmap','content','pastexams','notebook','analysis','review','tracker','examday'];
+const sections = ['cover','overview','roadmap','content','pastexams','analysis','notebook','review','tracker','examday'];
 
 // 每週教材清單——之後新增週次只要在這裡加一筆，不用動上方導覽列
 const weekPages = [
@@ -2992,10 +3001,10 @@ const weekPages = [
   { id:'week17', chip:'第17週模考·回合二', label:'第17週：模考回合二（科目一＋科目二）＋總複習' }
 ];
 
-const sectionTitles = { cover:'封面', overview:'總覽', roadmap:'17週地圖', content:'每週教材', analysis:'答題分析', review:'複習牆', tracker:'進度追蹤', examday:'考前衝刺' };
+const sectionTitles = { cover:'封面', overview:'總覽', roadmap:'17週地圖', content:'每週教材', analysis:'答題分析', review:'複習便利貼', tracker:'進度追蹤', examday:'考前衝刺' };
 weekPages.forEach(w => { sectionTitles[w.id] = w.label; });
 
-// 便利貼複習牆彙整用的清單：所有可以貼便利貼的頁面（不含content本身與review自己）
+// 便利貼複習便利貼彙整用的清單：所有可以貼便利貼的頁面（不含content本身與review自己）
 const allNoteableIds = sections.filter(id => id !== 'content' && id !== 'review').concat(weekPages.map(w => w.id));
 
 let currentSectionId = 'cover';
@@ -3223,9 +3232,17 @@ function renderNotebook() {
     const card = document.createElement('div');
     card.className = 'notebook-card';
     const timeStr = new Date(entry.ts).toLocaleString('zh-TW', { year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    const source = entry.source || '';
+    const looksLikeUrl = /^https?:\/\//i.test(source.trim());
+    const linkBtn = looksLikeUrl
+      ? `<a class="notebook-source-link" href="${escapeHtml(source.trim())}" target="_blank" rel="noopener noreferrer">🔗 開啟</a>`
+      : '';
     card.innerHTML = `
       <input class="notebook-title" type="text" placeholder="標題" value="${escapeHtml(entry.title || '')}" oninput="updateNotebookField('${entry.id}', 'title', this.value)" />
-      <input class="notebook-source" type="text" placeholder="外部來源連結（選填，例如網址或出處）" value="${escapeHtml(entry.source || '')}" oninput="updateNotebookField('${entry.id}', 'source', this.value)" />
+      <div class="notebook-source-row">
+        <input class="notebook-source" type="text" placeholder="外部來源連結（選填，例如網址或出處）" value="${escapeHtml(source)}" oninput="updateNotebookField('${entry.id}', 'source', this.value)" />
+        ${linkBtn}
+      </div>
       <textarea class="notebook-content" placeholder="筆記內容…" oninput="updateNotebookField('${entry.id}', 'content', this.value)">${escapeHtml(entry.content || '')}</textarea>
       <div class="notebook-foot">
         <span class="notebook-time">${timeStr}</span>
@@ -3342,7 +3359,7 @@ function updateReviewStickyTitle(sectionId, noteId, title) {
   reviewSaveTimers[timerKey] = setTimeout(async () => {
     try {
       await appStorage.set('ipas_notes_' + sectionId, JSON.stringify(reviewData[sectionId]), false);
-    } catch (e) { console.error('複習牆便利貼儲存失敗', e); }
+    } catch (e) { console.error('複習便利貼便利貼儲存失敗', e); }
   }, 500);
 }
 function updateReviewStickyText(sectionId, noteId, text) {
@@ -3353,7 +3370,7 @@ function updateReviewStickyText(sectionId, noteId, text) {
   reviewSaveTimers[timerKey] = setTimeout(async () => {
     try {
       await appStorage.set('ipas_notes_' + sectionId, JSON.stringify(reviewData[sectionId]), false);
-    } catch (e) { console.error('複習牆便利貼儲存失敗', e); }
+    } catch (e) { console.error('複習便利貼便利貼儲存失敗', e); }
   }, 500);
 }
 
@@ -3361,7 +3378,7 @@ async function deleteReviewStickyNote(sectionId, noteId) {
   reviewData[sectionId] = (reviewData[sectionId] || []).filter(n => n.id !== noteId);
   try {
     await appStorage.set('ipas_notes_' + sectionId, JSON.stringify(reviewData[sectionId]), false);
-  } catch (e) { console.error('複習牆便利貼刪除失敗', e); }
+  } catch (e) { console.error('複習便利貼便利貼刪除失敗', e); }
   renderReviewBoard();
 }
 
@@ -5235,6 +5252,7 @@ async function loadAttempts() {
 
 function renderAttempts(history) {
   const list = document.getElementById('attemptList');
+  renderBigExamSummary(history);
   if (!history || history.length === 0) {
     list.innerHTML = '<div class="empty-state">還沒有作答紀錄，完成上方小考後會自動出現在這裡。</div>';
     return;
@@ -5256,6 +5274,70 @@ function renderAttempts(history) {
     list.appendChild(row);
   });
 }
+
+const BIG_EXAM_GROUPS = [
+  { title: '📚 歷屆真題（6份官方正式考卷）', ids: [
+    { id: 'e1144_1', label: '114年第四梯次 科目一' },
+    { id: 'e1144_2', label: '114年第四梯次 科目二' },
+    { id: 'e1151_1', label: '115年第一次 科目一' },
+    { id: 'e1151_2', label: '115年第一次 科目二' },
+    { id: 'e1152_1', label: '115年第二次 科目一' },
+    { id: 'e1152_2', label: '115年第二次 科目二' },
+  ]},
+  { title: '📝 週16/17 模考回合（4份50題模擬考）', ids: [
+    { id: 'mock2', label: '科目一完整模擬考·回合一' },
+    { id: 'mock4', label: '科目二完整模擬考·回合一' },
+    { id: 'mock5', label: '科目一完整模擬考·回合二' },
+    { id: 'mock3', label: '科目二完整模擬考·回合二' },
+  ]}
+];
+
+function renderBigExamSummary(history) {
+  const container = document.getElementById('bigExamSummary');
+  if (!container) return;
+  // 針對每個quiz id，找出最新一次與最佳一次的作答結果
+  const byId = {};
+  (history || []).forEach(r => {
+    if (!byId[r.id]) byId[r.id] = [];
+    byId[r.id].push(r);
+  });
+
+  let html = '';
+  BIG_EXAM_GROUPS.forEach(group => {
+    html += `<h4 style="font-size:.85rem;color:#888;margin:1.4rem 0 .7rem;font-family:'Noto Serif TC',serif;">${group.title}</h4>`;
+    group.ids.forEach(item => {
+      const attempts = byId[item.id] || [];
+      if (attempts.length === 0) {
+        html += `
+          <div class="attempt-row" style="opacity:.55;">
+            <div class="attempt-info">
+              <div class="attempt-title">${item.label}</div>
+              <div class="attempt-date">尚未作答</div>
+            </div>
+            <div class="attempt-bar-outer"><div class="attempt-bar-inner" style="width:0%;"></div></div>
+            <div class="attempt-pct" style="color:#ccc;">—</div>
+          </div>`;
+        return;
+      }
+      const latest = attempts[attempts.length - 1];
+      const best = attempts.reduce((a, b) => (b.pct > a.pct ? b : a), attempts[0]);
+      const color = latest.pct >= 80 ? '#2e7d52' : (latest.pct >= 70 ? '#c99a2e' : '#c0614a');
+      const dateStr = new Date(latest.date).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const bestNote = best.pct !== latest.pct ? `　最佳 ${best.pct}%` : '';
+      html += `
+        <div class="attempt-row">
+          <div class="attempt-info">
+            <div class="attempt-title">${item.label}</div>
+            <div class="attempt-date">最新 ${dateStr} · 答對 ${latest.correct}/${latest.total}　共作答${attempts.length}次${bestNote}</div>
+          </div>
+          <div class="attempt-bar-outer"><div class="attempt-bar-inner" style="width:${latest.pct}%;background:${color};"></div></div>
+          <div class="attempt-pct" style="color:${color};">${latest.pct}%</div>
+        </div>`;
+    });
+  });
+  container.innerHTML = html;
+}
+
 
 loadAttempts();
 
