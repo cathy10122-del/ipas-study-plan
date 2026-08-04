@@ -105,7 +105,28 @@ ul.body-list li{margin-bottom:.4rem;}
 .notebook-source-row .notebook-source{background:transparent;flex:1;}
 .notebook-source-link{font-size:.78rem;color:#c0614a;text-decoration:none;white-space:nowrap;font-weight:600;padding:.3rem .5rem;border-radius:5px;transition:.15s;}
 .notebook-source-link:hover{background:#eee0d5;}
-.notebook-content{width:100%;min-height:100px;border:none;background:transparent;resize:vertical;outline:none;font-family:'Noto Serif TC',serif;font-size:.9rem;line-height:1.75;color:#3a3428;}
+
+/* 筆記本：列表用的預覽卡片 */
+.notebook-preview-card{background:#fdfdfb;border:1px solid #e6e2d8;border-radius:12px;padding:1.1rem 1.4rem;margin-bottom:1rem;box-shadow:0 2px 6px rgba(0,0,0,.04);cursor:pointer;transition:.15s;}
+.notebook-preview-card:hover{border-color:#c0614a;box-shadow:0 4px 12px rgba(192,97,74,.12);}
+.notebook-preview-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:1rem;color:#222;margin-bottom:.4rem;}
+.notebook-preview-title.untitled{color:#bbb;font-weight:400;}
+.notebook-preview-snippet{font-size:.83rem;color:#888;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:.6rem;}
+.notebook-preview-snippet.empty{color:#ccc;font-style:italic;}
+.notebook-preview-foot{display:flex;justify-content:space-between;align-items:center;}
+.notebook-preview-time{font-size:.72rem;color:#aaa;}
+.notebook-preview-badge{font-size:.7rem;color:#c0614a;background:#fdf1e8;padding:.15rem .55rem;border-radius:10px;margin-right:.5rem;}
+
+/* 筆記本：點開後的完整內容彈窗 */
+.notebook-overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:250;display:none;}
+.notebook-overlay.open{display:block;}
+.notebook-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.94);width:90vw;max-width:760px;margin:0;background:#f4f1ec;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:260;opacity:0;visibility:hidden;transition:opacity .25s ease, transform .25s ease;max-height:85vh;display:flex;flex-direction:column;}
+.notebook-modal.open{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1);}
+.notebook-modal-head{display:flex;justify-content:space-between;align-items:center;padding:1.3rem 1.6rem;border-bottom:1px solid #e6e2d8;}
+.notebook-modal-head-label{font-size:.75rem;color:#aaa;letter-spacing:.06em;text-transform:uppercase;}
+.notebook-modal-close{background:none;border:none;font-size:1.4rem;color:#999;cursor:pointer;line-height:1;padding:.2rem .5rem;}
+.notebook-modal-body{padding:1.5rem 1.8rem;overflow-y:auto;flex:1;}
+.notebook-content{width:100%;min-height:100px;border:none;background:transparent;resize:none;outline:none;font-family:'Noto Serif TC',serif;font-size:.9rem;line-height:1.75;color:#3a3428;overflow:hidden;}
 .notebook-content::placeholder{color:#ccc;}
 .notebook-foot{display:flex;justify-content:space-between;align-items:center;margin-top:.8rem;padding-top:.7rem;border-top:1px dashed #eee;}
 .notebook-time{font-size:.72rem;color:#aaa;}
@@ -280,6 +301,14 @@ ul.body-list li{margin-bottom:.4rem;}
 
 <button class="note-fab" id="noteFab" onclick="toggleNotePanel()">📝 便利貼 <span class="dot" id="noteDot"></span></button>
 <div class="note-overlay" id="noteOverlay" onclick="toggleNotePanel(false)"></div>
+<div class="notebook-overlay" id="notebookOverlay" onclick="closeNotebookModal()"></div>
+<div class="notebook-modal" id="notebookModal">
+  <div class="notebook-modal-head">
+    <span class="notebook-modal-head-label">筆記詳情</span>
+    <button class="notebook-modal-close" onclick="closeNotebookModal()">&times;</button>
+  </div>
+  <div class="notebook-modal-body" id="notebookModalBody"></div>
+</div>
 <div class="note-panel" id="notePanel">
   <div class="note-panel-head">
     <div>
@@ -743,8 +772,21 @@ ul.body-list li{margin-bottom:.4rem;}
 
     <div class="highlight"><strong>為什麼補這一週：</strong>官方學習指引3.2節整整一個小節在講統計測量數與假設檢定，但這是之前17週計畫完全沒教過的內容；歷屆試題也直接考過「p值0.03、顯著水準0.05該怎麼判斷」這類題型。AI架構層次跟搜尋演算法則是比較小的補充，5-10分鐘就能讀完。</div>
 
+    <div class="key-insight">
+      <div class="ki-label">這週內容比較密集，先說一件事</div>
+      <p>這幾個單元（AI架構、搜尋演算法、統計學、假設檢定）確實是科目一裡邏輯跟數學概念最密集的部分，很容易讀完覺得「每個字都懂，但湊在一起就模糊了」。所以這次每個概念都會先用一個生活化的比喻建立直覺，再回頭對應到專有名詞——**比喻是拿來幫你「記住怎麼判斷」，考試不會考比喻本身，但看完比喻後的技術名詞會變得好記很多。**</p>
+    </div>
+
     <h3 class="section-h">1. AI的架構層次與專家系統</h3>
-    <p class="body">官方指引把AI的實現拆成三層架構：</p>
+    <p class="body">官方指引把AI的實現拆成三層架構。先想像你在打造一家<strong>「智慧無人餐廳」</strong>：</p>
+
+    <div class="card-grid">
+      <div class="card"><h3>🥬 技術底層＝廚房食材與基本廚藝</h3><p>資料處理（進貨、洗菜、切菜，把原始食材整理乾淨）＋機器學習/深度學習（大廚腦中的基本廚藝：煎煮炒炸、依客人回饋微調火候配方）＋專家系統（老師傅按SOP規則做菜，不用試錯，直接照規矩來）。</p></div>
+      <div class="card"><h3>🍳 開發應用＝設計新菜單與試吃</h3><p>把廚藝變成一道道具體的「菜色」。技術人員在這裡設計模型、訓練、反覆測試，就像在廚房開發新菜單、試吃調整，直到味道穩定、可以準備上菜為止。</p></div>
+      <div class="card"><h3>🍽️ 實際運用＝正式端上餐桌</h3><p>AI最終落地的成果。例如正式推出「智慧點餐系統」、「自動送餐機器人」，切實解決餐廳營運的問題、為客人創造價值。</p></div>
+    </div>
+
+    <p class="body">把這個比喻對應回官方的三層架構，就是：</p>
 
     <svg viewBox="0 0 700 300" style="width:100%;max-width:600px;display:block;margin:1.2rem auto;" xmlns="http://www.w3.org/2000/svg">
       <rect x="150" y="20" width="400" height="70" rx="10" fill="#fff3ee" stroke="#c0614a" stroke-width="2"/>
@@ -771,9 +813,17 @@ ul.body-list li{margin-bottom:.4rem;}
       <tr><td class="tool-name">開發應用</td><td>模型設計、訓練、測試、部署</td></tr>
       <tr><td class="tool-name">實際運用</td><td>設計行業解決方案、打造產品與服務、優化業務流程</td></tr>
     </table>
-    <div class="highlight"><strong>專家系統（Expert System）：</strong>基於規則與知識庫，模擬人類專家的決策過程，廣泛應用於醫療診斷、財務分析等專業領域。考試常考「專家系統屬於AI架構的哪一層」——答案是技術底層，跟機器學習、深度學習同一層級，但專家系統靠的是「規則庫」而不是「資料訓練」。</div>
+    <div class="highlight"><strong>專家系統（Expert System）：</strong>基於規則與知識庫，模擬人類專家的決策過程（像老師傅按SOP做菜，不用大量試錯學習），廣泛應用於醫療診斷、財務分析等專業領域。考試常考「專家系統屬於AI架構的哪一層」——答案是<strong>技術底層</strong>，跟機器學習、深度學習同一層級，但專家系統靠的是「規則庫」而不是「資料訓練」，這是兩者最根本的差異。</div>
 
     <h3 class="section-h">2. 搜尋演算法</h3>
+    <p class="body">當AI需要在一大堆資料中找到目標時，就像我們<strong>在書房裡找一本書、或在迷宮裡找出口</strong>——四種搜尋方式，其實對應四種很直覺的找法：</p>
+
+    <div class="card-grid">
+      <div class="card"><h3>📚 線性搜尋＝一本一本地翻</h3><p>從書架第一本書開始，挨家挨戶往後檢查，直到找到為止。最笨但最簡單；如果書架上有幾百萬本書，會找到天荒地老。</p></div>
+      <div class="card"><h3>📖 二分搜尋＝對折猜數字</h3><p>前提是書架上的書必須<strong>已經照順序排好</strong>。直接抽中間那本書，目標比它大就往右半找、比它小就往左半找，每次都能砍掉一半的搜尋範圍，速度極快。</p></div>
+      <div class="card"><h3>🌀 DFS＝一條路走到黑，撞牆再回頭</h3><p>想像你在走迷宮，遇到分岔路時不管三七二十一，選定一條路就一直往深處走，直到走到死胡同，才退回上一個分岔點改走別條路。</p></div>
+      <div class="card"><h3>💧 BFS＝水漣漪般一層層擴散</h3><p>你站在起點，先把身邊「走一步就能到」的所有分岔路口都探過一次，再同時探「走兩步才能到」的所有路口，像丟石頭到水裡，一層一層往外擴散。</p></div>
+    </div>
 
     <svg viewBox="0 0 700 200" style="width:100%;max-width:600px;display:block;margin:1rem auto;" xmlns="http://www.w3.org/2000/svg">
       <text x="20" y="25" font-size="13" font-weight="700" fill="#c0614a" font-family="'Noto Serif TC',serif">➡️ 線性搜尋：找目標值 27</text>
@@ -852,8 +902,18 @@ ul.body-list li{margin-bottom:.4rem;}
       <div class="card"><h3>↔️ 廣度優先搜尋（BFS）</h3><p>先訪問所有相鄰節點，再訪問這些節點的相鄰節點，一層一層向外擴散搜尋。</p></div>
     </div>
 
-    <h3 class="section-h">3. 常態分佈（鐘形曲線）：對稱分布的基準</h3>
-    <p class="body">常態分佈（Normal Distribution）是統計學裡最重要的基準分布，長得像一座對稱的鐘。很多統計方法（包括假設檢定）背後都假設資料接近常態分佈，所以要先搞懂它長什麼樣子、有什麼規律。</p>
+    <h3 class="section-h">3. 統計學基礎：先搞懂「在幹嘛」，名詞才記得住</h3>
+    <p class="body">統計學是一門收集、處理、分析、解釋資料的科學，核心目標是<strong>從雜亂的資料中萃取出有意義的資訊，在充滿不確定性的情況下協助我們做出客觀決策</strong>。它分成兩大支柱：</p>
+
+    <div class="card-grid">
+      <div class="card"><h3>📋 敘述統計學（先整理資料）</h3><p>把蒐集到的資料整理、摘要、呈現出來，讓我們快速了解資料的「長相」——例如平均數、標準差、長條圖、直方圖，都是敘述統計的工具。目的是「描述現況」。</p></div>
+      <div class="card"><h3>🔮 推論統計學（再推測未知）</h3><p>現實中通常拿不到「所有」資料（例如全台灣人的薪水），只能抽「樣本」來推測「母體」的特徵。假設檢定、信賴區間、迴歸分析都屬於推論統計，目的是「用手上有的資料，去回答還不知道的問題」。</p></div>
+    </div>
+
+    <div class="highlight"><strong>母體 vs 樣本：</strong>母體（Population）是你真正感興趣、想了解的「全部對象」（例如全台2300萬人）；樣本（Sample）是從母體隨機抽出來、實際拿去調查的一小群人（例如隨機抽樣的1000人）。<strong>假設檢定要解決的問題，就是「只看了樣本，能不能有信心地推論母體的狀況」</strong>——這句話先記住，等一下讀假設檢定會比較有感覺。</div>
+
+    <h3 class="section-h">4. 常態分佈（鐘形曲線）：對稱分布的基準</h3>
+    <p class="body">常態分佈（Normal Distribution）是統計學裡最重要的基準分布，長得像一座對稱的鐘。自然界與人類社會中有極多現象（人類身高、考試成績、血壓測量值）的分布都接近這個模型。很多統計方法（包括假設檢定）背後都假設資料接近常態分佈，所以要先搞懂它長什麼樣子、有什麼規律。</p>
 
     <svg viewBox="0 0 700 320" style="width:100%;max-width:620px;display:block;margin:1rem auto;background:#fff;border-radius:12px;" xmlns="http://www.w3.org/2000/svg">
       <text x="350" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#111" font-family="'Noto Serif TC',serif">常態分佈（鐘形曲線）</text>
@@ -935,10 +995,14 @@ ul.body-list li{margin-bottom:.4rem;}
       <div class="card"><h3>📏 68-95-99.7法則</h3><p>約68%的資料落在「平均數±1個標準差」範圍內、95%落在±2個標準差、99.7%落在±3個標準差——標準差在這裡就是用來衡量「離平均數有多遠」的尺規。</p></div>
       <div class="card"><h3>🔔 為什麼叫鐘形曲線</h3><p>因為圖形中間高、兩邊低，形狀像一口倒扣的鐘，資料越接近平均數出現的機率越高，越極端的值出現機率越低。</p></div>
     </div>
+    <div class="key-insight">
+      <div class="ki-label">一句話記住常態分佈的兩個參數在幹嘛</div>
+      <p><strong>平均數決定曲線的「中心位置」，標準差決定曲線的「胖瘦」。</strong>標準差越大，曲線越平緩、越矮胖，代表資料越分散；標準差越小，曲線越陡峭、越瘦高，代表資料高度集中在平均數附近。回想第12週會教的「品質穩定性」——標準差顯著偏大，就代表產線波動大、產品不穩定，就是同一個道理。</p>
+    </div>
     <div class="highlight"><strong>跟前面右偏分布的對照：</strong>常態分佈是「對稱」的基準情況，這時候用平均數代表資料完全沒問題；但如果分布像下一張圖那樣往一邊偏斜（右偏／左偏），平均數就會被拉走，這時候才需要改用中位數。<strong>考試常考的判斷邏輯：</strong>先看資料是不是常態分佈（對稱），對稱就放心用平均數；不對稱（有偏態或極端值）就該用中位數。</div>
     <div class="highlight"><strong>常態分佈與假設檢定的關係：</strong>本週稍後會教的假設檢定，背後很多統計方法都假設「資料的抽樣分布接近常態」，這也是為什麼常態分佈被稱為統計學裡最重要的分布——它是很多檢定方法能夠成立的前提假設。</div>
 
-    <h3 class="section-h">4. 右偏分布：常態分佈以外的情況</h3>
+    <h3 class="section-h">5. 右偏分布：常態分佈以外的情況</h3>
 
     <svg viewBox="0 0 700 220" style="width:100%;max-width:600px;display:block;margin:1rem auto;" xmlns="http://www.w3.org/2000/svg">
       <text x="350" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#c0614a" font-family="'Noto Serif TC',serif">右偏（正偏）分布：少數極端高值把右尾拉長</text>
@@ -954,6 +1018,8 @@ ul.body-list li{margin-bottom:.4rem;}
     </svg>
     <p class="body" style="text-align:center;color:#888;font-size:.8rem;margin-top:-.8rem;">圖：房價、所得這類資料常見右偏分布——平均數被極端高值拉大，會大於中位數；此時中位數更能代表「典型」水平</p>
 
+    <div class="highlight"><strong>用一個誇張例子記住三者的差別：</strong>假設一間教室裡有39位月薪3萬的學生，突然走進1位月薪3億的億萬富翁。這時候<strong>平均數</strong>會被硬拉到「(39×3萬+3億)÷40 ≈ 750萬」——完全不能代表班上任何一個人的真實薪水；但<strong>中位數</strong>（排序後最中間那個人）依然是3萬，準確反映了小市民的典型生活水平；如果這時某款飲料在福利社賣得比其他飲料都多，那個銷量數字就是<strong>眾數</strong>——最能直接看出大家最愛喝什麼。</div>
+
     <table class="tool-table">
       <tr><th>統計量</th><th>類型</th><th>優點</th><th>缺點</th></tr>
       <tr><td class="tool-name">平均數 Mean</td><td>中央趨勢</td><td>計算簡單易懂</td><td>易受極端值影響</td></tr>
@@ -963,10 +1029,20 @@ ul.body-list li{margin-bottom:.4rem;}
       <tr><td class="tool-name">四分位距 IQR</td><td>分散度</td><td>代表中間50%資料範圍，不受極端值影響</td><td>計算較複雜</td></tr>
       <tr><td class="tool-name">全距 Range</td><td>分散度</td><td>計算最簡單</td><td>只看最大最小值，易受極端值影響</td></tr>
     </table>
+    <div class="highlight"><strong>四分位距（IQR）怎麼想：</strong>把所有人從小到大排隊，切成四等份，拿「前75%位置（Q3）」的數值減掉「前25%位置（Q1）」的數值。這代表的是<strong>中間50%人群的分佈範圍</strong>——億萬富翁再誇張，也頂多影響最頂端那一小段，不會動到中間50%的範圍，所以IQR跟中位數一樣「不怕極端值」。<strong>標準差怎麼想：</strong>如果工廠產線生產的電路板厚度「標準差顯著偏大」，代表每片板子的厚度忽厚忽薄、波動很大、製程不穩定；標準差小，代表每片板子厚度都很接近，品質穩定。</div>
     <div class="highlight"><strong>陷阱題邏輯：</strong>資料呈右偏（正偏，如房價、所得分布，少數極端高值拉長右尾）時，平均數會大於中位數；左偏（負偏）時平均數小於中位數。這種情境題常考「哪個統計量最能代表典型水平」——答案通常是中位數，因為不受極端值影響。</div>
 
-    <h3 class="section-h">5. 假設檢定：考試最容易混淆的流程</h3>
-    <p class="body">假設檢定的流程是：<strong>猜想（假定）→ 蒐集資料 → 檢定 → 作決策（接受或拒絕猜想）</strong>。核心名詞：</p>
+    <h3 class="section-h">6. 假設檢定：考試最容易混淆的流程</h3>
+    <p class="body">這是這一週最容易卡住的地方，但其實整套邏輯就是<strong>法庭上的「無罪推定」審判過程</strong>，先把這個比喻記熟，技術名詞就只是幫比喻貼標籤而已：</p>
+
+    <div class="card-grid">
+      <div class="card"><h3>⚖️ 虛無假設 H0＝「嫌犯無罪」</h3><p>統計學很嚴謹，在證明「新藥有效」之前，必須先假設基準是：<strong>「新藥完全沒效果，兩者沒有顯著差異」</strong>——就像法庭預設嫌犯無罪，除非有夠強的證據，否則不能隨便定罪。</p></div>
+      <div class="card"><h3>🔨 對立假設 Ha＝「嫌犯有罪！」</h3><p>也就是我們真正想證明的：<strong>「新藥真的有效果！」</strong>這是檢方想推翻預設立場、努力證明的主張。</p></div>
+      <div class="card"><h3>📊 p值＝定罪的證據力有多強</h3><p>p值代表「假設嫌犯真的無罪（H0為真），會出現眼前這些證據的機率」。這個機率<strong>越低</strong>，代表「無罪」這個預設立場越說不通，就越有理由推翻它。</p></div>
+      <div class="card"><h3>🚪 顯著水準 α＝定罪門檻</h3><p>常取0.1、0.05或0.01，代表我們願意接受的「誤判有罪」風險上限——這是法官事先訂好的標準，不是看完證據才決定的。</p></div>
+    </div>
+
+    <p class="body">套進這個比喻，假設檢定的流程就是：<strong>①先預設嫌犯無罪（設定H0/Ha）→ ②蒐集證據（蒐集資料）→ ③檢視證據力夠不夠（計算p值）→ ④依證據力做出判決（拒絕或接受H0）</strong>：</p>
 
     <svg viewBox="0 0 700 140" style="width:100%;max-width:600px;display:block;margin:1rem auto;" xmlns="http://www.w3.org/2000/svg">
       <g font-family="'Noto Serif TC',serif" font-size="13" text-anchor="middle">
@@ -1011,21 +1087,22 @@ ul.body-list li{margin-bottom:.4rem;}
       <text x="350" y="165" text-anchor="middle" font-size="12" fill="#888" font-family="'Noto Serif TC',serif">p值愈小，代表「如果H0是真的，看到這種資料的機率愈低」→愈有理由懷疑H0不成立</text>
     </svg>
 
+    <div class="highlight"><strong>用法庭比喻分辨Type I/II錯誤（最常考混的一對）：</strong><strong>Type I錯誤（α，誤判有罪）</strong>——嫌犯其實無罪（H0為真），卻被判有罪（拒絕了H0），像冤枉好人；<strong>Type II錯誤（β，誤判無罪）</strong>——嫌犯其實有罪（H0為假），卻被判無罪（接受了H0），像放走壞人。兩種都是判錯，但錯的方向相反——這正是考題最愛顛倒過來考的地方，看到題目先問自己「這是冤枉好人，還是放走壞人」。</div>
     <table class="tool-table">
       <tr><th>名詞</th><th>意義</th></tr>
       <tr><td class="tool-name">虛無假設 H0</td><td>表示「不存在顯著效果或差異」，是檢定的基準假設</td></tr>
       <tr><td class="tool-name">對立假設 Ha</td><td>與H0相對，表示「存在顯著效果或差異」</td></tr>
       <tr><td class="tool-name">顯著水準 α</td><td>常取0.1、0.05或0.01，代表我們願意接受的犯錯風險上限</td></tr>
       <tr><td class="tool-name">p值</td><td>在H0為真的情況下，觀察到目前資料或更極端資料的機率</td></tr>
-      <tr><td class="tool-name">Type I錯誤 α</td><td>H0其實為真，卻拒絕了H0（誤判有差異）</td></tr>
-      <tr><td class="tool-name">Type II錯誤 β</td><td>H0其實為假，卻接受了H0（誤判沒差異）</td></tr>
+      <tr><td class="tool-name">Type I錯誤 α</td><td>H0其實為真，卻拒絕了H0（誤判有差異，冤枉好人）</td></tr>
+      <tr><td class="tool-name">Type II錯誤 β</td><td>H0其實為假，卻接受了H0（誤判沒差異，放走壞人）</td></tr>
     </table>
     <div class="key-insight">
       <div class="ki-label">判斷口訣</div>
-      <p>只要記住一句話：<strong>「p值小於α，就拒絕虛無假設」</strong>。例如p值=0.03、α=0.05，因為0.03&lt;0.05，所以拒絕H0，代表觀察到的結果不是偶然、支持對立假設（有95%信心認為結果並非偶然）。</p>
+      <p>只要記住一句話：<strong>「p值小於α，就拒絕虛無假設」</strong>。例如p值=0.03、α=0.05，因為0.03&lt;0.05，所以拒絕H0，代表觀察到的結果不是偶然、支持對立假設（有95%信心認為結果並非偶然）——套回法庭比喻：證據力夠強（p值夠小），就可以判嫌犯有罪（拒絕H0，支持Ha）。</p>
     </div>
 
-    <h3 class="section-h">6. EDA vs CDA：兩種資料分析取向</h3>
+    <h3 class="section-h">7. EDA vs CDA：兩種資料分析取向</h3>
     <div class="card-grid">
       <div class="card"><h3>🔍 探索性資料分析 EDA</h3><p>Exploratory Data Analysis。在無預設假設的情況下，透過視覺化工具靈活探索資料，發現潛在模式、關係與異常值，是一種「生成假設」的過程，通常在研究初期進行。</p></div>
       <div class="card"><h3>✅ 驗證性資料分析 CDA</h3><p>Confirmatory Data Analysis。更注重驗證研究者已提出的假設，透過分類、分群、相關性分析、預測模型等方法深入挖掘EDA階段發現的模式。</p></div>
@@ -1033,10 +1110,12 @@ ul.body-list li{margin-bottom:.4rem;}
 
     <div class="exit-box">
       <h4>✅ 本週畢業條件（自我檢查）</h4>
-      <div class="exit-item"><span class="exit-check">✓</span>能說出專家系統屬於AI架構的哪一層、跟機器學習的差異</div>
+      <div class="exit-item"><span class="exit-check">✓</span>能說出專家系統屬於AI架構的哪一層、跟機器學習的差異（用「智慧餐廳」比喻講一遍）</div>
+      <div class="exit-item"><span class="exit-check">✓</span>能用「圖書館找書／走迷宮」的比喻分辨線性/二分搜尋、DFS/BFS</div>
+      <div class="exit-item"><span class="exit-check">✓</span>能分辨敘述統計（整理現況）跟推論統計（用樣本推母體）的差異</div>
       <div class="exit-item"><span class="exit-check">✓</span>能說出常態分佈的三個特性：對稱、三心合一、68-95-99.7法則</div>
       <div class="exit-item"><span class="exit-check">✓</span>能分辨平均數/中位數/眾數、標準差/IQR/全距各自的優缺點</div>
-      <div class="exit-item"><span class="exit-check">✓</span>能默寫假設檢定流程與H0、Ha、α、p值的關係</div>
+      <div class="exit-item"><span class="exit-check">✓</span>能用「法庭審判」的比喻，把H0/Ha/p值/α/Type I&II錯誤講一遍給自己聽</div>
       <div class="exit-item"><span class="exit-check">✓</span>能判斷p值與α比較後該接受還是拒絕虛無假設</div>
       <div class="exit-item"><span class="exit-check">✓</span>能區分EDA（生成假設）與CDA（驗證假設）的定位差異</div>
       <div class="exit-item"><span class="exit-check">✓</span>完成下方12題小考，正確率達70%以上</div>
@@ -3203,10 +3282,10 @@ loadNoteForSection('cover');
 // ===== 我的筆記（獨立於便利貼，自由格式的筆記本） =====
 let notebookEntries = [];
 let notebookSaveTimers = {};
+let currentNotebookId = null;
 
 async function loadNotebook() {
   const list = document.getElementById('notebookList');
-  const empty = document.getElementById('notebookEmpty');
   list.innerHTML = '<div class="empty-state">載入中…</div>';
   try {
     const result = await appStorage.get('ipas_notebook', false);
@@ -3227,30 +3306,71 @@ function renderNotebook() {
     return;
   }
   empty.style.display = 'none';
-  // 新的筆記顯示在最上面
+  // 新的筆記顯示在最上面，列表只顯示標題＋前兩行預覽，點擊才展開完整內容
   [...notebookEntries].reverse().forEach(entry => {
     const card = document.createElement('div');
-    card.className = 'notebook-card';
+    card.className = 'notebook-preview-card';
+    card.onclick = () => openNotebookModal(entry.id);
     const timeStr = new Date(entry.ts).toLocaleString('zh-TW', { year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    const hasTitle = !!(entry.title && entry.title.trim());
+    const hasContent = !!(entry.content && entry.content.trim());
     const source = entry.source || '';
     const looksLikeUrl = /^https?:\/\//i.test(source.trim());
-    const linkBtn = looksLikeUrl
-      ? `<a class="notebook-source-link" href="${escapeHtml(source.trim())}" target="_blank" rel="noopener noreferrer">🔗 開啟</a>`
-      : '';
+    const badge = looksLikeUrl ? `<span class="notebook-preview-badge">🔗 有連結</span>` : '';
     card.innerHTML = `
-      <input class="notebook-title" type="text" placeholder="標題" value="${escapeHtml(entry.title || '')}" oninput="updateNotebookField('${entry.id}', 'title', this.value)" />
-      <div class="notebook-source-row">
-        <input class="notebook-source" type="text" placeholder="外部來源連結（選填，例如網址或出處）" value="${escapeHtml(source)}" oninput="updateNotebookField('${entry.id}', 'source', this.value)" />
-        ${linkBtn}
-      </div>
-      <textarea class="notebook-content" placeholder="筆記內容…" oninput="updateNotebookField('${entry.id}', 'content', this.value)">${escapeHtml(entry.content || '')}</textarea>
-      <div class="notebook-foot">
-        <span class="notebook-time">${timeStr}</span>
-        <button class="sticky-delete" onclick="deleteNotebookEntry('${entry.id}')">🗑 刪除</button>
+      <div class="notebook-preview-title${hasTitle ? '' : ' untitled'}">${hasTitle ? escapeHtml(entry.title) : '（未命名筆記）'}</div>
+      <div class="notebook-preview-snippet${hasContent ? '' : ' empty'}">${hasContent ? escapeHtml(entry.content) : '尚未寫入內容，點擊開始編輯…'}</div>
+      <div class="notebook-preview-foot">
+        <span class="notebook-preview-time">${badge}${timeStr}</span>
       </div>
     `;
     list.appendChild(card);
   });
+}
+
+function autoResizeTextarea(el) {
+  el.style.height = 'auto';
+  el.style.height = (el.scrollHeight + 2) + 'px';
+}
+
+function openNotebookModal(id) {
+  currentNotebookId = id;
+  const entry = notebookEntries.find(n => n.id === id);
+  if (!entry) return;
+  const body = document.getElementById('notebookModalBody');
+  const source = entry.source || '';
+  const looksLikeUrl = /^https?:\/\//i.test(source.trim());
+  const linkBtn = looksLikeUrl
+    ? `<a class="notebook-source-link" href="${escapeHtml(source.trim())}" target="_blank" rel="noopener noreferrer">🔗 開啟</a>`
+    : '';
+  const timeStr = new Date(entry.ts).toLocaleString('zh-TW', { year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  body.innerHTML = `
+    <input class="notebook-title" type="text" placeholder="標題" value="${escapeHtml(entry.title || '')}" oninput="updateNotebookField('${entry.id}', 'title', this.value)" />
+    <div class="notebook-source-row">
+      <input class="notebook-source" type="text" placeholder="外部來源連結（選填，例如網址或出處）" value="${escapeHtml(source)}" oninput="updateNotebookField('${entry.id}', 'source', this.value)" />
+      ${linkBtn}
+    </div>
+    <textarea class="notebook-content" placeholder="筆記內容…" oninput="updateNotebookField('${entry.id}', 'content', this.value); autoResizeTextarea(this);">${escapeHtml(entry.content || '')}</textarea>
+    <div class="notebook-foot">
+      <span class="notebook-time">${timeStr}</span>
+      <button class="sticky-delete" onclick="deleteNotebookEntry('${entry.id}')">🗑 刪除</button>
+    </div>
+  `;
+  document.getElementById('notebookOverlay').classList.add('open');
+  document.getElementById('notebookModal').classList.add('open');
+  setTimeout(() => {
+    const ta = body.querySelector('.notebook-content');
+    if (ta) autoResizeTextarea(ta);
+    const titleInput = body.querySelector('.notebook-title');
+    if (titleInput && !entry.title) titleInput.focus();
+  }, 30);
+}
+
+function closeNotebookModal() {
+  document.getElementById('notebookOverlay').classList.remove('open');
+  document.getElementById('notebookModal').classList.remove('open');
+  currentNotebookId = null;
+  renderNotebook(); // 關閉時刷新列表預覽，反映剛剛編輯的內容
 }
 
 function addNotebookEntry() {
@@ -3262,12 +3382,8 @@ function addNotebookEntry() {
     ts: new Date().toISOString()
   };
   notebookEntries.push(entry);
-  renderNotebook();
   persistNotebook();
-  setTimeout(() => {
-    const titles = document.querySelectorAll('#notebookList .notebook-title');
-    if (titles.length) titles[0].focus();
-  }, 50);
+  openNotebookModal(entry.id);
 }
 
 function updateNotebookField(id, field, value) {
@@ -3279,7 +3395,7 @@ function updateNotebookField(id, field, value) {
 
 function deleteNotebookEntry(id) {
   notebookEntries = notebookEntries.filter(n => n.id !== id);
-  renderNotebook();
+  closeNotebookModal();
   persistNotebook();
 }
 
