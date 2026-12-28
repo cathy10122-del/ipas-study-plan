@@ -1,4 +1,4 @@
-// 官方學習指引補充章節的小考（第8B週、第15C週）
+// 官方學習指引補充章節的小考（第8週、第15週）
 const quizData_week8b = [
   {q:'1. 分析師先計算各欄位與目標變數的相關係數，只保留相關性高的欄位再訓練模型。這屬於哪一種特徵選擇方法？',
    opts:['包裝法','嵌入法','過濾法','主成分分析'], ans:2,
@@ -16,7 +16,6 @@ const quizData_week8b = [
    opts:['透過選擇、交配與突變逐代改良解','突變有助於避免太早陷入局部最佳解','保證一定能找到全域最佳解','適合排程等組合數量龐大的最佳化問題'], ans:2,
    notes:['此敘述正確，是基因演算法的基本流程。','此敘述正確，突變用來維持解的多樣性。','此敘述錯誤（本題答案）：它是啟發式方法，找的是近似最佳解，沒有保證。','此敘述正確，是常見應用情境。']}
 ];
-registerQuiz('week8b', '第8B週小考', quizData_week8b, 'quizContainer_w8b', 'quizSummary_w8b', 'qsPct_w8b', 'qsMsg_w8b');
 
 const quizData_week15c = [
   {q:'1. 某公司正在盤點各部門業務流程、找出重複性高的工作，並確認資料與預算是否足夠。此時處於導入的哪個階段？',
@@ -44,4 +43,10 @@ const quizData_week15c = [
    opts:['讓非技術人員與中小企業也能使用並受益於 AI','由使用者投票決定模型架構','所有 AI 模型都必須開源','AI 系統由政府統一管理'], ans:0,
    notes:['正確：重點是降低使用與開發門檻。','錯誤：與投票決定技術設計無關。','錯誤：開源有助於降低門檻，但不是定義或必要條件。','錯誤：集中管理並非民主化的意思。']}
 ];
-registerQuiz('week15c', '第15C週小考', quizData_week15c, 'quizContainer_w15c', 'quizSummary_w15c', 'qsPct_w15c', 'qsMsg_w15c');
+
+// ===== 一週一份小考：本週題目＋補充題目 =====
+registerQuiz('week4', '第4週小考', mergeQuiz(quizData_week4, quizData_week4b), 'quizContainer_w4', 'quizSummary_w4', 'qsPct_w4', 'qsMsg_w4');
+registerQuiz('week8', '第8週小考', mergeQuiz(quizData_week8, quizData_week8b), 'quizContainer_w8', 'quizSummary_w8', 'qsPct_w8', 'qsMsg_w8');
+registerQuiz('week12', '第12週小考', mergeQuiz(quizData_week12, quizData_week12b), 'quizContainer_w12', 'quizSummary_w12', 'qsPct_w12', 'qsMsg_w12');
+registerQuiz('week13', '第13週小考', mergeQuiz(quizData_week13, quizData_week13b), 'quizContainer_w13', 'quizSummary_w13', 'qsPct_w13', 'qsMsg_w13');
+registerQuiz('week15', '第15週小考', mergeQuiz(quizData_week15, quizData_week15b, quizData_week15c), 'quizContainer_w15', 'quizSummary_w15', 'qsPct_w15', 'qsMsg_w15');

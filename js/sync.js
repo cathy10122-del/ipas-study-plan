@@ -71,6 +71,7 @@
     if (name === 'ipas_notebook') { notebookEntries = value; needRender.add('notebook'); }
     else if (name.indexOf('ipas_notes_') === 0) {
       const id = name.slice('ipas_notes_'.length);
+      if (MERGED_WEEKS[id]) migrateMergedNotes();
       if (id === currentSectionId) { currentNotes = value; needRender.add('notes'); }
       if (allNoteableIds.indexOf(id) !== -1) { reviewData[id] = value; needRender.add('review'); }
     }

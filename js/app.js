@@ -96,23 +96,17 @@ const weekPages = [
   { id:'week1', chip:'第1-2週', label:'第1-2週教材' },
   { id:'week3', chip:'第3週', label:'第3週教材' },
   { id:'week4', chip:'第4週', label:'第4週教材' },
-  { id:'week4b', chip:'第4B週·補充', label:'第4B週：AI架構、搜尋演算法與統計學基礎' },
   { id:'week5', chip:'第5週', label:'第5週教材' },
   { id:'week6', chip:'第6週', label:'第6週教材' },
   { id:'week7', chip:'第7週', label:'第7週教材' },
   { id:'week8', chip:'第8週', label:'第8週教材' },
-  { id:'week8b', chip:'第8B週·指引補充', label:'第8B週：特徵選擇、資料離散化與基因演算法' },
   { id:'week9', chip:'第9週', label:'第9週教材' },
   { id:'week10', chip:'第10週', label:'第10週教材' },
   { id:'week11', chip:'第11週', label:'第11週教材' },
   { id:'week12', chip:'第12週', label:'第12週教材' },
-  { id:'week12b', chip:'第12B週·補充', label:'第12B週：深度學習模型與AI Agent架構' },
   { id:'week13', chip:'第13週', label:'第13週教材' },
-  { id:'week13b', chip:'第13B週·補充', label:'第13B週：生成式AI底層技術原理與訓練優化' },
   { id:'week14', chip:'第14週', label:'第14週教材' },
   { id:'week15', chip:'第15週', label:'第15週教材' },
-  { id:'week15b', chip:'第15B週·代理式AI', label:'第15B週：代理式AI應用與規劃' },
-  { id:'week15c', chip:'第15C週·指引補充', label:'第15C週：導入四階段、RLHF與生成模型' },
   { id:'week16', chip:'第16週模考·回合一', label:'第16週：模考回合一（科目一＋科目二）' },
   { id:'week17', chip:'第17週模考·回合二', label:'第17週：模考回合二（科目一＋科目二）＋總複習' },
   { id:'cheatsheet', chip:'指引速查表', label:'指引名詞速查表' }
@@ -308,6 +302,33 @@ function deleteStickyNote(id) {
 }
 
 loadNoteForSection('cover');
+
+// 舊的 B／C 補充頁已併入本週，原本貼在那些頁面的便利貼搬到本週
+const MERGED_WEEKS = { week4b:'week4', week8b:'week8', week12b:'week12', week13b:'week13', week15b:'week15', week15c:'week15' };
+let mergeQueue = Promise.resolve();
+function migrateMergedNotes() {
+  mergeQueue = mergeQueue.then(async () => {
+    const read = async id => {
+      try { const r = await appStorage.get('ipas_notes_' + id, false); return r && r.value ? JSON.parse(r.value) : []; }
+      catch (e) { return []; }
+    };
+    for (const [from, to] of Object.entries(MERGED_WEEKS)) {
+      const old = await read(from);
+      if (!old.length) continue;
+      const target = await read(to);
+      old.forEach(n => {
+        const same = target.find(t => t.id === n.id);
+        if (!same) target.push(n);
+        else if (same.text !== n.text || same.title !== n.title) target.push({ ...n, id: n.id + '_m' });
+      });
+      await appStorage.set('ipas_notes_' + to, JSON.stringify(target), false);
+      await appStorage.set('ipas_notes_' + from, '[]', false);
+      if (currentSectionId === to) await loadNoteForSection(to);
+    }
+  }).catch(e => console.error('便利貼搬移失敗', e));
+  return mergeQueue;
+}
+migrateMergedNotes();
 
 // ===== 我的筆記（獨立於便利貼，自由格式的筆記本） =====
 let notebookEntries = [];
@@ -529,25 +550,21 @@ function toggleChallenge(head) {
 const weeks = [
   {id:'w1',range:'1/4-1/17',subj:'科目一',title:'AI定義與分類、鑑別式vs生成式AI',detail:'AI/ML/深度學習包含關係、規則式系統vs資料驅動、監督/非監督/強化學習骨架、鑑別式與生成式AI比較（本週教材已完成，見「每週教材」頁籤內的第1-2週選單）。'},
   {id:'w3',range:'1/18-1/24',subj:'科目一',title:'AI治理與法規 I',detail:'歐盟AI Act四級風險分類、台灣人工智慧基本法七大原則（永人隱資透公問）、AI倫理基本概念（本週教材已完成，見「每週教材」頁籤內的第3週選單）。'},
-  {id:'w4',range:'1/25-1/31',subj:'科目一',title:'AI治理與法規 II',detail:'資料隱私與安全（去識別化、加密、差分隱私、零信任架構）、聯邦學習、金管會金融業AI指引重點（本週教材已完成，見「每週教材」頁籤內的第4週選單）。'},
-  {id:'w4b',range:'併入週4/週5（不佔額外整週）',subj:'補充',title:'AI架構層次、搜尋演算法與統計學基礎',detail:'AI架構三層次與專家系統、線性/二分搜尋與DFS/BFS、統計測量數優缺點比較、假設檢定完整流程（H0/Ha/p值/α/Type I&II錯誤）、EDA vs CDA（補充教材，見「每週教材」頁籤內的第4B週選單）。'},
+  {id:'w4',range:'1/25-1/31',subj:'科目一',title:'AI治理與法規 II',detail:'資料隱私與安全（去識別化、加密、差分隱私、零信任架構）、聯邦學習、金管會金融業AI指引重點；另含AI架構三層次與專家系統、線性/二分搜尋與DFS/BFS、統計測量數優缺點比較、假設檢定完整流程（H0/Ha/p值/α/Type I&II錯誤）、EDA vs CDA（本週教材已完成，見「每週教材」頁籤內的第4週選單）。'},
   {id:'w5',range:'2/15-2/21',subj:'科目一',title:'資料處理概念 I',detail:'大數據5V特性、資料型態與結構（結構化/半結構化/非結構化）、資料收集來源與方法（本週教材已完成，見「每週教材」頁籤內的第5週選單）。'},
   {id:'w6',range:'2/22-2/28',subj:'科目一',title:'資料處理概念 II',detail:'資料前處理管線、缺失值處理策略、特徵工程基礎（選、變、交）（本週教材已完成，見「每週教材」頁籤內的第6週選單）。'},
   {id:'w7',range:'3/1-3/7',subj:'科目一',title:'正規化/標準化與編碼',detail:'Normalization vs Standardization差異、One-Hot與Label Encoding適用情境判斷（本週教材已完成，見「每週教材」頁籤內的第7週選單）。'},
-  {id:'w8',range:'3/8-3/14',subj:'科目一',title:'離群值、資料分割與資料洩漏',detail:'Z-score/IQR/Robust Scaling、Train/Test split正確流程、Data Leakage常見錯誤（★歷屆常考）＋科目一小模考15題（本週教材已完成，見「每週教材」頁籤內的第8週選單）。'},
+  {id:'w8',range:'3/8-3/14',subj:'科目一',title:'離群值、資料分割與資料洩漏',detail:'Z-score/IQR/Robust Scaling、Train/Test split正確流程、Data Leakage常見錯誤（★歷屆常考）＋科目一小模考15題；指引補充：特徵選擇三法、資料離散化、基因演算法。歷屆考卷：115年第二次科目一（本週教材已完成，見「每週教材」頁籤內的第8週選單）。'},
   {id:'w9',range:'3/15-3/21',subj:'科目一',title:'機器學習原理 I：監督式學習',detail:'迴歸與分類演算法（決策樹、隨機森林、SVM、邏輯迴歸、KNN）適用情境（本週教材已完成，見「每週教材」頁籤內的第9週選單）。'},
   {id:'w10',range:'3/22-3/28',subj:'科目一',title:'機器學習原理 II：非監督式學習',detail:'分群（K-means）、降維（PCA）概念、與監督式學習的應用場景區辨（本週教材已完成，見「每週教材」頁籤內的第10週選單）。'},
   {id:'w11',range:'3/29-4/4',subj:'科目一',title:'強化學習與五種學習方式綜合比較',detail:'監督/非監督/半監督/強化/自監督五種學習方式情境題綜合練習（本週教材已完成，見「每週教材」頁籤內的第11週選單）。'},
-  {id:'w12',range:'4/5-4/11',subj:'科目一',title:'模型評估與過擬合',detail:'過擬合/欠擬合、L1/L2正則化、Dropout、Early Stopping、精確率/召回率、交叉驗證＋科目一完整複習（本週教材已完成，見「每週教材」頁籤內的第12週選單）。'},
-  {id:'w12b',range:'併入週12（不佔額外整週）',subj:'補充',title:'深度學習模型架構與AI Agent核心概念',detail:'CNN/RNN/LSTM/GRU、自編碼器異常檢測、GAN/VAE/Diffusion Model生成機制、Batch Normalization、AI Agent（ReAct/Task Planner/Tool Executor）、CLIP、差異隱私、提示詞注入多層防禦（補充教材，見「每週教材」頁籤內的第12B週選單）。'},
-  {id:'w13',range:'4/12-4/18',subj:'科目二',title:'No Code/Low Code與常見工具',detail:'No-Code/Low-Code/AutoML判斷原則、常見生成式AI工具地圖、TAIDE、多產業實務應用情境（本週教材已完成，見「每週教材」頁籤內的第13週選單）。'},
-  {id:'w13b',range:'併入週13/週14（不佔額外整週）',subj:'補充',title:'生成式AI底層技術原理與訓練優化',detail:'Transformer/自注意力機制、Tokenization/Embedding、Temperature參數、AdamW/LAMB優化器、模型剪枝與量化、遷移學習、BLEU/ROUGE/Perplexity評估指標（補充教材，見「每週教材」頁籤內的第13B週選單）。'},
+  {id:'w12',range:'4/5-4/11',subj:'科目一',title:'模型評估與過擬合',detail:'過擬合/欠擬合、L1/L2正則化、Dropout、Early Stopping、精確率/召回率、交叉驗證＋科目一完整複習；另含CNN/RNN/LSTM/GRU、自編碼器異常檢測、GAN/VAE/Diffusion Model生成機制、Batch Normalization、AI Agent（ReAct/Task Planner/Tool Executor）、CLIP、差異隱私、提示詞注入多層防禦。歷屆考卷：115年第三次科目一（本週教材已完成，見「每週教材」頁籤內的第12週選單）。'},
+  {id:'w13',range:'4/12-4/18',subj:'科目二',title:'No Code/Low Code與常見工具',detail:'No-Code/Low-Code/AutoML判斷原則、常見生成式AI工具地圖、TAIDE、多產業實務應用情境；另含Transformer/自注意力機制、Tokenization/Embedding、Temperature參數、AdamW/LAMB優化器、模型剪枝與量化、遷移學習、BLEU/ROUGE/Perplexity評估指標（本週教材已完成，見「每週教材」頁籤內的第13週選單）。'},
   {id:'w14',range:'4/19-4/25',subj:'科目二',title:'提示工程與RAG',detail:'RAG vs Fine-tuning、PEFT/LoRA、知識蒸餾、Guardrails、提示工程框架（本週教材已完成，見「每週教材」頁籤內的第14週選單）。'},
-  {id:'w15',range:'4/26-5/2',subj:'科目二',title:'企業導入評估與風險管理',detail:'AI導入正確順序、資料層面風險源頭處理、TCO/ROI/Token Economics、C2PA/SynthID（本週教材已完成，見「每週教材」頁籤內的第15週選單）。'},
-  {id:'w15b',range:'併入週14/週15（不佔額外整週）',subj:'補充',title:'代理式AI應用與規劃',detail:'Agent運作迴圈、工具呼叫與記憶、ReAct與Plan-and-Execute、多代理協作、MCP與A2A、代理風險控管與導入評估（見「每週教材」頁籤內的第15B週選單）。'},
-  {id:'w16',range:'5/3-5/9',subj:'模考',title:'模考回合一：科目一＋科目二',detail:'兩份50題完整模擬卷（比照正式考試題量），科目一涵蓋週1-12+12B，科目二涵蓋週13-15+12B，各建議計時75分鐘＋逐題檢討（本週已完成，見「每週教材」頁籤內的第16週模考選單）。'},
+  {id:'w15',range:'4/26-5/2',subj:'科目二',title:'企業導入評估與風險管理',detail:'AI導入正確順序、資料層面風險源頭處理、TCO/ROI/Token Economics、C2PA/SynthID；另含Agent運作迴圈、工具呼叫與記憶、ReAct與Plan-and-Execute、多代理協作、MCP與A2A、代理風險控管與導入評估；指引補充：導入四階段、RLHF、生成模型、市民開發者。歷屆考卷：115年第二、三次科目二（本週教材已完成，見「每週教材」頁籤內的第15週選單）。'},
+  {id:'w16',range:'5/3-5/9',subj:'模考',title:'模考回合一：科目一＋科目二',detail:'兩份50題完整模擬卷（比照正式考試題量），科目一涵蓋週1-12，科目二涵蓋週13-15，各建議計時75分鐘＋逐題檢討（本週已完成，見「每週教材」頁籤內的第16週模考選單）。'},
   {id:'w17',range:'5/10-5/16',subj:'模考',title:'模考回合二：科目一＋科目二＋總複習',detail:'第二組兩份50題完整模擬卷（比照正式考試題量），各建議計時75分鐘＋逐題檢討＋兩科合併總複習提醒（本週已完成，見「每週教材」頁籤內的第17週模考選單）。'},
-  {id:'wfinal',range:'5/17-5/22',subj:'考前',title:'考前衝刺與考場準備',detail:'錯題複盤、考場須知確認、心態調整，見「考前衝刺」頁籤。'}
+  {id:'wfinal',range:'5/17-5/22',subj:'考前',title:'考前衝刺與考場準備',detail:'錯題複盤、考場須知確認、心態調整，見「考前衝刺」頁籤。歷屆考卷：115年第四次兩科。'}
 ];
 
 const roadmapList = document.getElementById('roadmapList');
@@ -568,6 +585,11 @@ weeks.forEach((w, i) => {
 
 // ===== Quiz engine (支援多份小考，共用同一套邏輯) =====
 const quizRegistry = {};
+
+// 把多組題目併成一份小考，題號重新編排
+function mergeQuiz(...sets) {
+  return sets.flat().map((x, i) => ({ ...x, q: x.q.replace(/^\d+\.\s*/, (i + 1) + '. ') }));
+}
 
 function registerQuiz(id, label, data, containerId, summaryId, pctId, msgId) {
   quizRegistry[id] = { label, data, containerId, summaryId, pctId, msgId, answered: {} };
@@ -791,7 +813,7 @@ function renderTracker() {
     `;
     trackerList.appendChild(item);
   });
-  const pct = Math.round((completedWeeks.length / weeks.length) * 100);
+  const pct = Math.round((weeks.filter(w => completedWeeks.includes(w.id)).length / weeks.length) * 100);
   document.getElementById('pctText').textContent = pct + '%';
   document.getElementById('pctBar').style.width = pct + '%';
 }

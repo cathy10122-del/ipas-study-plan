@@ -8,7 +8,7 @@
 | js/auth.js | Google 登入與授權帳號 |
 | js/sync.js | 雲端同步 |
 | data/weeks.js | 每週小考 |
-| data/guide-supplement.js | 指引補充章節的小考（第8B、15C週） |
+| data/guide-supplement.js | 指引補充題目，以及第4、8、12、13、15週併題後的小考 |
 | data/mocks.js | 模擬考 |
 | data/exam-年-梯次-科目.js | 歷屆考卷，一份一個檔 |
 

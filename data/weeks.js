@@ -129,7 +129,6 @@ const quizData_week4 = [
    ans:1,
    notes:['錯誤：容易執行、成本低不是這類題目的判斷依據，題幹關鍵字要的是「格局最大」的解法。','正確：這類題目通常有多個選項單獨看都合理，但只有一個是從源頭解決問題的做法，其餘多是後段補救措施。','錯誤：選項字數多寡與正確性無關，不能作為判斷依據。','錯誤：這類題目通常有明確且唯一的最佳答案，不應跳過。']}
 ];
-registerQuiz('week4', '第4週小考', quizData_week4, 'quizContainer_w4', 'quizSummary_w4', 'qsPct_w4', 'qsMsg_w4');
 
 const quizData_week4b = [
   {q:'1. 依照官方AI架構層次的分類，「專家系統（Expert System）」屬於哪一層？',
@@ -181,7 +180,6 @@ const quizData_week4b = [
    ans:1,
    notes:['錯誤：48~52公分是平均數±1個標準差的範圍，對應約68%，不是95%。','正確：95%對應平均數±2個標準差，也就是50±(2×2)=46公分至54公分。','錯誤：44~56公分是平均數±3個標準差的範圍，對應約99.7%，不是95%。','錯誤：這只涵蓋平均數往右0到1個標準差的範圍，範圍不完整也不對稱。']}
 ];
-registerQuiz('week4b', '第4B週小考', quizData_week4b, 'quizContainer_w4b', 'quizSummary_w4b', 'qsPct_w4b', 'qsMsg_w4b');
 
 const quizData_week5 = [
   {q:'1. 大數據的5V特性中，「Veracity」指的是？',
@@ -365,7 +363,6 @@ const quizData_week8 = [
    ans:1,
    notes:['錯誤：計算速度不是這類考題判斷適用情境的核心依據。','正確：核心判斷邏輯是看該方法所依賴的統計量是否容易被極端值拉偏——Robust Scaling用中位數與四分位距，比依賴平均值與標準差的標準化更不容易被極端值影響，因此更適合有離群值的資料。','錯誤：縮放方式的選擇需要依據資料特性判斷，並非隨機選擇。','錯誤：極端值的存在與否正是選擇縮放方式的關鍵考量因素，不能忽略。']}
 ];
-registerQuiz('week8', '第8週小考', quizData_week8, 'quizContainer_w8', 'quizSummary_w8', 'qsPct_w8', 'qsMsg_w8');
 
 const quizData_week9 = [
   {q:'1. 「邏輯迴歸（Logistic Regression）」實際上是用來解決哪種任務？',
@@ -585,7 +582,6 @@ const quizData_week12 = [
    ans:0,
    notes:['正確：反事實解釋正是用來回答「輸入要改變到什麼程度，預測結果才會不同」，完全符合「告訴申請人怎麼做才能通過」的需求。','錯誤：PDP呈現的是特徵對整體預測趨勢的影響，不是針對單一申請人給出具體改變建議。','錯誤：混淆矩陣是分類模型效能評估工具，不具備解釋單一案例的功能。','錯誤：ROC曲線評估的是模型整體區辨能力，不是針對單一案例的解釋工具。']}
 ];
-registerQuiz('week12', '第12週小考', quizData_week12, 'quizContainer_w12', 'quizSummary_w12', 'qsPct_w12', 'qsMsg_w12');
 
 const quizData_week12b = [
   {q:'1. 某公司要開發自動判斷產線影像中是否有瑕疵的系統，最適合採用下列哪一種深度學習模型架構？',
@@ -629,7 +625,6 @@ const quizData_week12b = [
    ans:1,
    notes:['錯誤：僅靠關鍵字黑名單容易被繞過，屬於單一防線，不是業界標準做法。','正確：業界標準做法是整合輸入驗證、輸出行為監控、系統提示保護與最小權限控管等多重機制，形成多層防禦架構，而非仰賴單一防線。','錯誤：完全不做防護會讓系統暴露在提示詞注入風險中，不符合負責任的AI導入原則。','錯誤：風險管理應該在系統設計與開發階段就納入考量，不是等上線後才處理。']}
 ];
-registerQuiz('week12b', '第12B週小考', quizData_week12b, 'quizContainer_w12b', 'quizSummary_w12b', 'qsPct_w12b', 'qsMsg_w12b');
 
 const quizData_week13 = [
   {q:'1. 判斷No-Code、Low-Code、AutoML三者差異的核心原則是？',
@@ -673,7 +668,6 @@ const quizData_week13 = [
    ans:2,
    notes:['此敘述正確，No-Code確實不需要撰寫程式碼，並非本題要選的錯誤敘述。','此敘述正確，Low-Code確實需要少量程式碼客製化，並非本題要選的錯誤敘述。','此敘述錯誤：AutoML的核心目的是自動化機器學習模型的訓練與調參流程，與搭建使用者介面無關，因此這是本題應選的錯誤敘述。','此敘述正確，三者確實各有不同的技術門檻與定位，並非本題要選的錯誤敘述。']}
 ];
-registerQuiz('week13', '第13週小考', quizData_week13, 'quizContainer_w13', 'quizSummary_w13', 'qsPct_w13', 'qsMsg_w13');
 
 const quizData_week13b = [
   {q:'1. 生成式大型語言模型（如Claude、ChatGPT）能有效處理長距離依賴關係、學習序列資料內在結構，這主要依賴哪種技術核心？',
@@ -739,7 +733,7 @@ const quizData_week13b = [
   {q:'16. 某企業建置Agentic AI系統，使用解決方案圖譜（Solution Graph）尋找最佳解決路徑。此過程通常會使用下列哪一種搜尋策略？',
    opts:['使用廣度優先、深度優先或最佳優先等演算法進行探索','每一步都隨機選擇動作，反覆嘗試直到找到可行路徑','只執行事先假定的一條路徑，失敗就停止','完全依靠LLM一次性推斷最優完整路徑'],
    ans:0,
-   notes:['正確：Solution Graph尋找最佳路徑時，通常會採用廣度優先搜尋（BFS）、深度優先搜尋（DFS）或最佳優先等演算法進行系統性探索，這正是第4B週教過的搜尋演算法的延伸應用。','錯誤：隨機嘗試不是Solution Graph尋路的標準策略，缺乏系統性。','錯誤：只執行單一預設路徑、失敗就停止，不符合Solution Graph用於探索與比較路徑的設計目的。','錯誤：完全依靠LLM一次性推斷，不符合Solution Graph透過結構化圖形輔助決策路徑規劃的核心概念。']},
+   notes:['正確：Solution Graph尋找最佳路徑時，通常會採用廣度優先搜尋（BFS）、深度優先搜尋（DFS）或最佳優先等演算法進行系統性探索，這正是第4週教過的搜尋演算法的延伸應用。','錯誤：隨機嘗試不是Solution Graph尋路的標準策略，缺乏系統性。','錯誤：只執行單一預設路徑、失敗就停止，不符合Solution Graph用於探索與比較路徑的設計目的。','錯誤：完全依靠LLM一次性推斷，不符合Solution Graph透過結構化圖形輔助決策路徑規劃的核心概念。']},
   {q:'17. 某顧問公司導入生成式AI協助檢索並摘要長篇法規文件，發現檢索結果常出現不相關或過於分散的內容，決定對文件進行文本切分（Chunking）。下列何者為Chunking的主要目的？',
    opts:['讓模型在回答時加快推理速度','提高檢索相關性並降低長上下文噪音','降低系統記憶體和硬體資源負擔','使模型生成回覆時更具創造性與多樣化'],
    ans:1,
@@ -749,7 +743,6 @@ const quizData_week13b = [
    ans:1,
    notes:['錯誤：題目描述的是「廣泛領域表現變差」，不是訓練不完整或未收斂的問題。','正確：這正是災難性遺忘的典型情況——模型微調時過度適應新的資料分佈，導致逐漸遺忘預訓練階段學到的廣泛知識，在原有或更廣泛的任務上表現變差。','錯誤：這與參數量是否足夠無關，是微調過程中知識被覆蓋的問題。','錯誤：題目描述模型仍能運作，只是廣泛領域表現變差，不是完全無法運作。']}
 ];
-registerQuiz('week13b', '第13B週小考', quizData_week13b, 'quizContainer_w13b', 'quizSummary_w13b', 'qsPct_w13b', 'qsMsg_w13b');
 
 const quizData_week14 = [
   {q:'1. RAG（檢索增強生成）主要解決什麼問題？',
@@ -837,7 +830,6 @@ const quizData_week15 = [
    ans:1,
    notes:['此敘述正確，模型上線後確實需要持續監控，並非本題要選的錯誤敘述。','此敘述錯誤：方案落地後仍須持續進行模型監控與重新訓練，不能停止一切維護工作，否則會因數據漂移導致模型效能下降，因此這是本題應選的錯誤敘述。','此敘述正確，數據漂移確實可能導致模型逐漸失效，並非本題要選的錯誤敘述。','此敘述正確，AI價值擴散應該建立在方案穩定運作的基礎上，並非本題要選的錯誤敘述。']}
 ];
-registerQuiz('week15', '第15週小考', quizData_week15, 'quizContainer_w15', 'quizSummary_w15', 'qsPct_w15', 'qsMsg_w15');
 
 const quizData_week15b = [
   {q:"1. 下列哪個情境最需要代理式AI，而不是單次的生成式AI問答？",
@@ -881,4 +873,3 @@ const quizData_week15b = [
    ans:2,
    notes:["錯誤：高風險且難復原，不適合當起點。", "錯誤：未經驗證就擴散，順序顛倒。", "正確：先驗證成效與風險，再逐步放寬自主程度。", "錯誤：初期更需要人工覆核。"]},
 ];
-registerQuiz('week15b', '第15B週小考', quizData_week15b, 'quizContainer_w15b', 'quizSummary_w15b', 'qsPct_w15b', 'qsMsg_w15b');
