@@ -35,7 +35,7 @@
   <button class="nav-btn" onclick="showSection('pastexams', this)">歷屆真題</button>
   <button class="nav-btn" onclick="showSection('analysis', this)">答題分析</button>
   <button class="nav-btn" onclick="showSection('notebook', this)">我的筆記</button>
-  <button class="nav-btn" onclick="showSection('review', this)">複習便利貼</button>
+  <button class="nav-btn" onclick="showSection('review', this)">複習</button>
   <button class="nav-btn" onclick="showSection('tracker', this)">進度追蹤</button>
   <button class="nav-btn" onclick="showSection('examday', this)">考前衝刺</button>
   <button class="nav-btn" onclick="signOutUser()" style="margin-left:auto;color:#999;">登出</button>
@@ -1743,7 +1743,7 @@
 
     <div class="key-insight">
       <div class="ki-label">科目一總複習提醒</div>
-      <p>走到這裡，科目一的四大骨架已經齊全：<strong>①AI基礎與治理法規　②資料處理　③機器學習原理　④模型評估</strong>。建議這週結束後，回到「複習便利貼」把週1-12累積的便利貼全部掃過一次，抓出還沒穩定在70%以上的主題。</p>
+      <p>走到這裡，科目一的四大骨架已經齊全：<strong>①AI基礎與治理法規　②資料處理　③機器學習原理　④模型評估</strong>。建議這週結束後，回到「複習頁」把週1-12累積的便利貼全部掃過一次，抓出還沒穩定在70%以上的主題。</p>
     </div>
 
     <h3 class="section-h">7. 深度學習經典模型架構總覽</h3>
@@ -2531,7 +2531,7 @@
       <div class="ki-label">⏱ 建議作答時間安排</div>
       <p>正式考試每科<strong>75分鐘</strong>、電腦測驗。這週練習建議完整模擬考試當天流程：<strong>科目一75分鐘 → 休息15分鐘 → 科目二75分鐘</strong>，總計約2小時45分鐘，一次做完最能練出考場的節奏感與體力分配；如果時間真的抓不出一整段，也可以拆成兩天，但每一科務必獨立計時75分鐘，不要分段作答或無限時慢慢寫，否則練不出時間壓力下的判斷速度。</p>
     </div>
-    <div class="highlight"><strong>作答建議：</strong>先掃過全部題目，簡單的先作答，情境題較長的先標記，最後再回頭處理，避免卡在單一題耗時過久。考完務必回到「複習便利貼」把錯的概念補回去，並記錄下錯題對應的週次主題。</div>
+    <div class="highlight"><strong>作答建議：</strong>先掃過全部題目，簡單的先作答，情境題較長的先標記，最後再回頭處理，避免卡在單一題耗時過久。考完務必回到「複習」的錯題重做一次，並記錄下錯題對應的週次主題。</div>
 
     <h3 class="section-h">🎯 科目一完整模擬考·回合一（50題）</h3>
     <p class="body">⏱ 建議計時 <strong>75分鐘</strong>。涵蓋週1-12的全部主題：AI基礎分類、治理法規、資料處理、機器學習原理、模型評估、深度學習模型架構、AI Agent概念。</p>
@@ -2592,7 +2592,7 @@
 
     <div class="key-insight" style="margin-top:2rem;">
       <div class="ki-label">兩科總複習提醒</div>
-      <p>做完這份模考後，建議做一次完整的總複習：回到「複習便利貼」把17週累積的所有便利貼掃過一次，回到「答題分析」確認每個主題的正確率是否都穩定在70%以上。低於70%的主題，回到對應的週次教材重新看一次重點跟陷阱區塊。四份模考（科目一×2、科目二×2）的答題分析都會留在「答題分析」頁籤，可以互相比對回合一到回合二的進步幅度。</p>
+      <p>做完這份模考後，建議做一次完整的總複習：回到「複習頁」把17週累積的所有便利貼掃過一次，回到「答題分析」確認每個主題的正確率是否都穩定在70%以上。低於70%的主題，回到對應的週次教材重新看一次重點跟陷阱區塊。四份模考（科目一×2、科目二×2）的答題分析都會留在「答題分析」頁籤，可以互相比對回合一到回合二的進步幅度。</p>
     </div>
   </div>
   </div>
@@ -2698,7 +2698,12 @@
     <p class="subtitle">獨立於便利貼的筆記本，用來記錄你自己整理的重點、外部資料來源連結，或任何想額外保存的資訊。內容會自動儲存。</p>
   </div>
   <div class="content">
-    <button class="backup-btn" onclick="addNotebookEntry()" style="margin-bottom:1.8rem;">✏️ 新增一則筆記</button>
+    <div class="filter-row">
+      <button class="backup-btn" onclick="addNotebookEntry()">✏️ 新增一則筆記</button>
+      <button class="backup-btn" onclick="addCompareEntry()">⚖️ A／B 比較範本</button>
+    </div>
+    <input type="search" class="notebook-search" placeholder="搜尋標題、內容或來源" oninput="setNotebookQuery(this.value)">
+    <div class="filter-row" id="notebookCatChips"></div>
     <div id="notebookList"></div>
     <div id="notebookEmpty" class="empty-state" style="display:none;">還沒有任何筆記，點上面的按鈕新增第一則吧。</div>
   </div>
@@ -2707,12 +2712,24 @@
 <!-- REVIEW WALL -->
 <section class="section" id="section-review">
   <div class="chapter-header" style="background:#f5ede0;">
-    <span class="chapter-label">Review Wall</span>
-    <h2>複習便利貼</h2>
-    <p class="subtitle">把你在各個頁面貼的便利貼全部彙整在這裡，依頁面分組，方便考前快速掃過所有重點與疑問。可以直接在這裡編輯或刪除，會同步回原本的頁面。</p>
+    <span class="chapter-label">Review</span>
+    <h2>複習</h2>
+    <p class="subtitle">錯題：做題答錯的會自動收進來，重做答對就算掌握。便利貼：各頁面貼的都彙整在這裡。</p>
   </div>
   <div class="content">
-    <div id="reviewBoard"></div>
+    <div class="filter-row review-tabs" id="reviewTabs"></div>
+    <div id="reviewWrongPanel">
+      <p class="body" id="wrongSummary"></p>
+      <div class="filter-row" id="wrongSubjectChips"></div>
+      <div class="filter-row" id="wrongStateChips"></div>
+      <div id="wrongBoard"></div>
+    </div>
+    <div id="reviewNotesPanel" hidden>
+      <div class="filter-row" id="noteSubjectChips"></div>
+      <div class="filter-row" id="noteTagChips"></div>
+      <div class="filter-row" id="noteDoneChips"></div>
+      <div id="reviewBoard"></div>
+    </div>
   </div>
 </section>
 
@@ -2726,7 +2743,7 @@
   <div class="content">
     <div class="backup-box">
       <div class="backup-title">💾 備份你的便利貼、進度與答題紀錄</div>
-      <p class="backup-desc">便利貼、筆記、作答紀錄與週次進度會<strong>自動同步到雲端</strong>，用同一個 Google 帳號登入，不同裝置看到的是同一份資料。離線時先存在這台裝置，連上網路後補傳。右下角出現「⚠️ 尚未同步」時，點一下可以看原因。匯出備份仍可當作額外保險；匯入的內容會和雲端合併。</p>
+      <p class="backup-desc">便利貼、筆記、錯題、作答紀錄與週次進度會<strong>自動同步到雲端</strong>，用同一個 Google 帳號登入，不同裝置看到的是同一份資料。離線時先存在這台裝置，連上網路後補傳。右下角出現「⚠️ 尚未同步」時，點一下可以看原因。匯出備份仍可當作額外保險；匯入的內容會和雲端合併。</p>
       <div class="backup-btns">
         <button class="backup-btn" onclick="exportBackup()">📤 匯出備份</button>
         <label class="backup-btn" for="importFileInput" style="margin:0;">📥 匯入備份</label>
@@ -2774,6 +2791,7 @@
   </div>
 </section>
 
+<script src="js/review.js"></script>
 <script src="js/app.js"></script>
 <!-- 題庫：新增考卷時在這裡加一行 -->
 <script src="data/weeks.js"></script>

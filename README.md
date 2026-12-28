@@ -7,6 +7,7 @@
 | js/app.js | 頁面切換、便利貼、筆記、測驗功能 |
 | js/auth.js | Google 登入與授權帳號 |
 | js/sync.js | 雲端同步 |
+| js/review.js | 錯題本、便利貼標籤、筆記分類 |
 | data/weeks.js | 每週小考 |
 | data/guide-supplement.js | 指引補充題目，以及第4、8、12、13、15週併題後的小考 |
 | data/mocks.js | 模擬考 |

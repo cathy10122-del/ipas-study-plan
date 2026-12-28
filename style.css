@@ -267,3 +267,21 @@ ul.body-list li{margin-bottom:.4rem;}
 .score-bar strong{color:#f5a98e;font-size:1rem;}
 .score-submit{flex-shrink:0;max-width:55%;background:#c0614a;border:none;color:#fff;border-radius:18px;padding:.4rem .9rem;font-size:.8rem;font-family:inherit;cursor:pointer;}
 .score-submit:disabled{background:#444;cursor:default;}
+
+.challenge-go{margin-top:.8rem;background:#c0614a;color:#fff;border:none;border-radius:20px;padding:.45rem 1.1rem;font-size:.82rem;font-family:inherit;cursor:pointer;}
+
+/* ── 複習、錯題本、筆記分類 ── */
+.filter-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem;align-items:center;}
+.filter-chip{background:#f5f5f5;border:1px solid #e6e6e6;color:#555;border-radius:20px;padding:.35rem .9rem;font-size:.8rem;font-family:inherit;cursor:pointer;}
+.filter-chip.active{background:#c0614a;border-color:#c0614a;color:#fff;}
+.review-tabs .filter-chip{font-size:.95rem;padding:.5rem 1.3rem;font-weight:700;}
+.wrong-meta{display:flex;justify-content:space-between;gap:.6rem;font-size:.75rem;color:#999;margin-bottom:.6rem;}
+.wrong-count{color:#a13a2a;font-weight:700;}
+.wrong-remove{background:none;border:none;color:#999;font-size:.75rem;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.note-meta{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin-top:.4rem;}
+.note-tag{background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:.1rem .5rem;font-size:.72rem;font-family:inherit;cursor:pointer;color:#3a3428;}
+.note-tag.active{background:#3a3428;border-color:#3a3428;color:#fff;}
+.note-done{font-size:.72rem;color:#3a3428;display:flex;align-items:center;gap:.2rem;margin-left:auto;cursor:pointer;}
+.review-go{margin-left:auto;background:none;border:none;color:#888;font-size:.75rem;font-family:inherit;cursor:pointer;}
+.notebook-search{width:100%;border:1px solid #e6e2d8;border-radius:10px;padding:.6rem .9rem;font-family:inherit;font-size:.9rem;margin-bottom:.8rem;}
+.notebook-cat{border:1px solid #e6e2d8;border-radius:8px;padding:.3rem .5rem;font-family:inherit;font-size:.82rem;margin-bottom:.7rem;background:#fff;color:#555;}

@@ -27,6 +27,7 @@
       if (lv !== undefined && rv !== undefined) {
         if (same(lv, rv) || same(rv, bv)) out.push(lv);
         else if (same(lv, bv)) out.push(rv);
+        else if (key.indexOf('ipas_wrong') !== -1) out.push(String(lv.ts) >= String(rv.ts) ? lv : rv); // 錯題以較新的為準
         else {
           out.push(lv);
           // 兩台都改了同一張便利貼／筆記：另一版另存一份，避免內容遺失
@@ -68,6 +69,11 @@
     const value = parse(localStorage.getItem(key)) || [];
     if (name === 'ipas_week_progress') { completedWeeks = value; renderTracker(); return; }
     if (name === 'ipas_quiz_history') { renderAttempts(value); return; }
+    if (name === 'ipas_wrong') {
+      wrongList = value;
+      if (document.getElementById('section-review').classList.contains('active')) renderWrongBoard();
+      return;
+    }
     if (name === 'ipas_notebook') { notebookEntries = value; needRender.add('notebook'); }
     else if (name.indexOf('ipas_notes_') === 0) {
       const id = name.slice('ipas_notes_'.length);

@@ -112,7 +112,7 @@ const weekPages = [
   { id:'cheatsheet', chip:'指引速查表', label:'指引名詞速查表' }
 ];
 
-const sectionTitles = { cover:'封面', overview:'總覽', roadmap:'17週地圖', content:'每週教材', analysis:'答題分析', review:'複習便利貼', tracker:'進度追蹤', examday:'考前衝刺' };
+const sectionTitles = { cover:'封面', overview:'總覽', roadmap:'17週地圖', content:'每週教材', analysis:'答題分析', review:'複習', tracker:'進度追蹤', examday:'考前衝刺' };
 weekPages.forEach(w => { sectionTitles[w.id] = w.label; });
 
 // 便利貼複習便利貼彙整用的清單：所有可以貼便利貼的頁面（不含content本身與review自己）
@@ -139,7 +139,7 @@ function showSection(id, btn) {
     currentSectionId = id;
     loadNoteForSection(id);
   }
-  if (id === 'review') loadAllNotesForReview();
+  if (id === 'review') { setReviewTab(reviewFilter.tab); loadWrong(); loadAllNotesForReview(); }
   if (id === 'notebook') loadNotebook();
 }
 
@@ -240,6 +240,7 @@ function renderNoteBoard() {
       card.innerHTML = `
         <input class="sticky-title" type="text" placeholder="標題（選填）" value="${escapeHtml(note.title || '')}" oninput="updateStickyTitle('${note.id}', this.value)" />
         <textarea placeholder="寫點什麼…" oninput="updateStickyText('${note.id}', this.value)">${escapeHtml(note.text)}</textarea>
+        ${noteMetaHtml(note, '')}
         <div class="sticky-foot">
           <span class="sticky-time">${timeStr}</span>
           <button class="sticky-delete" onclick="deleteStickyNote('${note.id}')">🗑</button>
@@ -352,13 +353,16 @@ function renderNotebook() {
   const list = document.getElementById('notebookList');
   const empty = document.getElementById('notebookEmpty');
   list.innerHTML = '';
-  if (notebookEntries.length === 0) {
+  renderNotebookFilters();
+  const shown = notebookEntries.filter(notebookVisible);
+  empty.textContent = notebookEntries.length ? '沒有符合條件的筆記。' : '還沒有任何筆記，點上面的按鈕新增第一則吧。';
+  if (shown.length === 0) {
     empty.style.display = 'block';
     return;
   }
   empty.style.display = 'none';
   // 新的筆記顯示在最上面，列表只顯示標題＋前兩行預覽，點擊才展開完整內容
-  [...notebookEntries].reverse().forEach(entry => {
+  [...shown].reverse().forEach(entry => {
     const card = document.createElement('div');
     card.className = 'notebook-preview-card';
     card.onclick = () => openNotebookModal(entry.id);
@@ -372,7 +376,7 @@ function renderNotebook() {
       <div class="notebook-preview-title${hasTitle ? '' : ' untitled'}">${hasTitle ? escapeHtml(entry.title) : '（未命名筆記）'}</div>
       <div class="notebook-preview-snippet${hasContent ? '' : ' empty'}">${hasContent ? escapeHtml(entry.content) : '尚未寫入內容，點擊開始編輯…'}</div>
       <div class="notebook-preview-foot">
-        <span class="notebook-preview-time">${badge}${timeStr}</span>
+        <span class="notebook-preview-time"><span class="notebook-preview-badge">${NOTE_CATS[entry.cat || 'other']}</span>${badge}${timeStr}</span>
       </div>
     `;
     list.appendChild(card);
@@ -397,6 +401,9 @@ function openNotebookModal(id) {
   const timeStr = new Date(entry.ts).toLocaleString('zh-TW', { year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
   body.innerHTML = `
     <input class="notebook-title" type="text" placeholder="標題" value="${escapeHtml(entry.title || '')}" oninput="updateNotebookField('${entry.id}', 'title', this.value)" />
+    <select class="notebook-cat" onchange="updateNotebookField('${entry.id}', 'cat', this.value)">
+      ${Object.entries(NOTE_CATS).map(([k, t]) => `<option value="${k}"${(entry.cat || 'other') === k ? ' selected' : ''}>${t}</option>`).join('')}
+    </select>
     <div class="notebook-source-row">
       <input class="notebook-source" type="text" placeholder="外部來源連結（選填，例如網址或出處）" value="${escapeHtml(source)}" oninput="updateNotebookField('${entry.id}', 'source', this.value)" />
       ${linkBtn}
@@ -424,13 +431,15 @@ function closeNotebookModal() {
   renderNotebook(); // 關閉時刷新列表預覽，反映剛剛編輯的內容
 }
 
-function addNotebookEntry() {
+function addNotebookEntry(preset = {}) {
   const entry = {
     id: 'nb' + Date.now() + Math.random().toString(36).slice(2, 7),
     title: '',
     source: '',
     content: '',
-    ts: new Date().toISOString()
+    cat: notebookCat === 'all' ? 'other' : notebookCat,
+    ts: new Date().toISOString(),
+    ...preset
   };
   notebookEntries.push(entry);
   persistNotebook();
@@ -479,9 +488,10 @@ function renderReviewBoard() {
   board.innerHTML = '';
   const targetIds = allNoteableIds;
   let totalCount = 0;
+  renderNoteFilters();
 
   targetIds.forEach(id => {
-    const notes = reviewData[id] || [];
+    const notes = (reviewData[id] || []).filter(n => noteMatches(n, id));
     if (notes.length === 0) return;
     totalCount += notes.length;
 
@@ -498,6 +508,7 @@ function renderReviewBoard() {
       card.innerHTML = `
         <input class="sticky-title" type="text" placeholder="標題（選填）" value="${escapeHtml(note.title || '')}" oninput="updateReviewStickyTitle('${id}', '${note.id}', this.value)" />
         <textarea placeholder="寫點什麼…" oninput="updateReviewStickyText('${id}', '${note.id}', this.value)">${escapeHtml(note.text)}</textarea>
+        ${noteMetaHtml(note, id)}
         <div class="sticky-foot">
           <span class="sticky-time">${timeStr}</span>
           <button class="sticky-delete" onclick="deleteReviewStickyNote('${id}', '${note.id}')">🗑</button>
@@ -506,13 +517,13 @@ function renderReviewBoard() {
       grid.appendChild(card);
     });
 
-    group.innerHTML = `<div class="review-group-title">${sectionTitles[id] || id} <span class="review-count">${notes.length}張</span></div>`;
+    group.innerHTML = `<div class="review-group-title">${sectionTitles[id] || id} <span class="review-count">${notes.length}張</span><button type="button" class="review-go" onclick="goToNoteSection('${id}')">回到該頁 →</button></div>`;
     group.appendChild(grid);
     board.appendChild(group);
   });
 
   if (totalCount === 0) {
-    board.innerHTML = '<div class="review-empty">目前還沒有任何便利貼。到各個頁面點左下角「📝 便利貼」新增筆記後，會自動彙整到這裡。</div>';
+    board.innerHTML = '<div class="review-empty">沒有符合條件的便利貼。到各個頁面點左下角「📝 便利貼」新增後，會彙整到這裡。</div>';
   }
 }
 
@@ -534,7 +545,7 @@ async function deleteReviewStickyNote(sectionId, noteId) {
   reviewData[sectionId] = (reviewData[sectionId] || []).filter(n => n.id !== noteId);
   try {
     await appStorage.set('ipas_notes_' + sectionId, JSON.stringify(reviewData[sectionId]), false);
-  } catch (e) { console.error('複習便利貼便利貼刪除失敗', e); }
+  } catch (e) { console.error('複習便利貼刪除失敗', e); }
   renderReviewBoard();
 }
 
@@ -548,24 +559,32 @@ function toggleChallenge(head) {
 
 // ===== Roadmap data =====
 const weeks = [
-  {id:'w1',range:'1/4-1/17',subj:'科目一',title:'AI定義與分類、鑑別式vs生成式AI',detail:'AI/ML/深度學習包含關係、規則式系統vs資料驅動、監督/非監督/強化學習骨架、鑑別式與生成式AI比較（本週教材已完成，見「每週教材」頁籤內的第1-2週選單）。'},
-  {id:'w3',range:'1/18-1/24',subj:'科目一',title:'AI治理與法規 I',detail:'歐盟AI Act四級風險分類、台灣人工智慧基本法七大原則（永人隱資透公問）、AI倫理基本概念（本週教材已完成，見「每週教材」頁籤內的第3週選單）。'},
-  {id:'w4',range:'1/25-1/31',subj:'科目一',title:'AI治理與法規 II',detail:'資料隱私與安全（去識別化、加密、差分隱私、零信任架構）、聯邦學習、金管會金融業AI指引重點；另含AI架構三層次與專家系統、線性/二分搜尋與DFS/BFS、統計測量數優缺點比較、假設檢定完整流程（H0/Ha/p值/α/Type I&II錯誤）、EDA vs CDA（本週教材已完成，見「每週教材」頁籤內的第4週選單）。'},
-  {id:'w5',range:'2/15-2/21',subj:'科目一',title:'資料處理概念 I',detail:'大數據5V特性、資料型態與結構（結構化/半結構化/非結構化）、資料收集來源與方法（本週教材已完成，見「每週教材」頁籤內的第5週選單）。'},
-  {id:'w6',range:'2/22-2/28',subj:'科目一',title:'資料處理概念 II',detail:'資料前處理管線、缺失值處理策略、特徵工程基礎（選、變、交）（本週教材已完成，見「每週教材」頁籤內的第6週選單）。'},
-  {id:'w7',range:'3/1-3/7',subj:'科目一',title:'正規化/標準化與編碼',detail:'Normalization vs Standardization差異、One-Hot與Label Encoding適用情境判斷（本週教材已完成，見「每週教材」頁籤內的第7週選單）。'},
-  {id:'w8',range:'3/8-3/14',subj:'科目一',title:'離群值、資料分割與資料洩漏',detail:'Z-score/IQR/Robust Scaling、Train/Test split正確流程、Data Leakage常見錯誤（★歷屆常考）＋科目一小模考15題；指引補充：特徵選擇三法、資料離散化、基因演算法。歷屆考卷：115年第二次科目一（本週教材已完成，見「每週教材」頁籤內的第8週選單）。'},
-  {id:'w9',range:'3/15-3/21',subj:'科目一',title:'機器學習原理 I：監督式學習',detail:'迴歸與分類演算法（決策樹、隨機森林、SVM、邏輯迴歸、KNN）適用情境（本週教材已完成，見「每週教材」頁籤內的第9週選單）。'},
-  {id:'w10',range:'3/22-3/28',subj:'科目一',title:'機器學習原理 II：非監督式學習',detail:'分群（K-means）、降維（PCA）概念、與監督式學習的應用場景區辨（本週教材已完成，見「每週教材」頁籤內的第10週選單）。'},
-  {id:'w11',range:'3/29-4/4',subj:'科目一',title:'強化學習與五種學習方式綜合比較',detail:'監督/非監督/半監督/強化/自監督五種學習方式情境題綜合練習（本週教材已完成，見「每週教材」頁籤內的第11週選單）。'},
-  {id:'w12',range:'4/5-4/11',subj:'科目一',title:'模型評估與過擬合',detail:'過擬合/欠擬合、L1/L2正則化、Dropout、Early Stopping、精確率/召回率、交叉驗證＋科目一完整複習；另含CNN/RNN/LSTM/GRU、自編碼器異常檢測、GAN/VAE/Diffusion Model生成機制、Batch Normalization、AI Agent（ReAct/Task Planner/Tool Executor）、CLIP、差異隱私、提示詞注入多層防禦。歷屆考卷：115年第三次科目一（本週教材已完成，見「每週教材」頁籤內的第12週選單）。'},
-  {id:'w13',range:'4/12-4/18',subj:'科目二',title:'No Code/Low Code與常見工具',detail:'No-Code/Low-Code/AutoML判斷原則、常見生成式AI工具地圖、TAIDE、多產業實務應用情境；另含Transformer/自注意力機制、Tokenization/Embedding、Temperature參數、AdamW/LAMB優化器、模型剪枝與量化、遷移學習、BLEU/ROUGE/Perplexity評估指標（本週教材已完成，見「每週教材」頁籤內的第13週選單）。'},
-  {id:'w14',range:'4/19-4/25',subj:'科目二',title:'提示工程與RAG',detail:'RAG vs Fine-tuning、PEFT/LoRA、知識蒸餾、Guardrails、提示工程框架（本週教材已完成，見「每週教材」頁籤內的第14週選單）。'},
-  {id:'w15',range:'4/26-5/2',subj:'科目二',title:'企業導入評估與風險管理',detail:'AI導入正確順序、資料層面風險源頭處理、TCO/ROI/Token Economics、C2PA/SynthID；另含Agent運作迴圈、工具呼叫與記憶、ReAct與Plan-and-Execute、多代理協作、MCP與A2A、代理風險控管與導入評估；指引補充：導入四階段、RLHF、生成模型、市民開發者。歷屆考卷：115年第二、三次科目二（本週教材已完成，見「每週教材」頁籤內的第15週選單）。'},
-  {id:'w16',range:'5/3-5/9',subj:'模考',title:'模考回合一：科目一＋科目二',detail:'兩份50題完整模擬卷（比照正式考試題量），科目一涵蓋週1-12，科目二涵蓋週13-15，各建議計時75分鐘＋逐題檢討（本週已完成，見「每週教材」頁籤內的第16週模考選單）。'},
-  {id:'w17',range:'5/10-5/16',subj:'模考',title:'模考回合二：科目一＋科目二＋總複習',detail:'第二組兩份50題完整模擬卷（比照正式考試題量），各建議計時75分鐘＋逐題檢討＋兩科合併總複習提醒（本週已完成，見「每週教材」頁籤內的第17週模考選單）。'},
-  {id:'wfinal',range:'5/17-5/22',subj:'考前',title:'考前衝刺與考場準備',detail:'錯題複盤、考場須知確認、心態調整，見「考前衝刺」頁籤。歷屆考卷：115年第四次兩科。'}
+  {id:'w1',range:'1/4-1/17',subj:'科目一',title:'AI定義與分類、鑑別式vs生成式AI',detail:'AI/ML/深度學習包含關係、規則式系統vs資料驅動、監督/非監督/強化學習骨架、鑑別式與生成式AI比較。'},
+  {id:'w3',range:'1/18-1/24',subj:'科目一',title:'AI治理與法規 I',detail:'歐盟AI Act四級風險分類、台灣人工智慧基本法七大原則（永人隱資透公問）、AI倫理基本概念。'},
+  {id:'w4',range:'1/25-1/31',subj:'科目一',title:'AI治理與法規 II',detail:'資料隱私與安全（去識別化、加密、差分隱私、零信任架構）、聯邦學習、金管會金融業AI指引重點；另含AI架構三層次與專家系統、線性/二分搜尋與DFS/BFS、統計測量數優缺點比較、假設檢定完整流程（H0/Ha/p值/α/Type I&II錯誤）、EDA vs CDA。'},
+  {id:'w5',range:'2/15-2/21',subj:'科目一',title:'資料處理概念 I',detail:'大數據5V特性、資料型態與結構（結構化/半結構化/非結構化）、資料收集來源與方法。'},
+  {id:'w6',range:'2/22-2/28',subj:'科目一',title:'資料處理概念 II',detail:'資料前處理管線、缺失值處理策略、特徵工程基礎（選、變、交）。'},
+  {id:'w7',range:'3/1-3/7',subj:'科目一',title:'正規化/標準化與編碼',detail:'Normalization vs Standardization差異、One-Hot與Label Encoding適用情境判斷。'},
+  {id:'w8',range:'3/8-3/14',subj:'科目一',title:'離群值、資料分割與資料洩漏',detail:'Z-score/IQR/Robust Scaling、Train/Test split正確流程、Data Leakage常見錯誤（★歷屆常考）＋科目一小模考15題；指引補充：特徵選擇三法、資料離散化、基因演算法。歷屆考卷：115年第二次科目一。'},
+  {id:'w9',range:'3/15-3/21',subj:'科目一',title:'機器學習原理 I：監督式學習',detail:'迴歸與分類演算法（決策樹、隨機森林、SVM、邏輯迴歸、KNN）適用情境。'},
+  {id:'w10',range:'3/22-3/28',subj:'科目一',title:'機器學習原理 II：非監督式學習',detail:'分群（K-means）、降維（PCA）概念、與監督式學習的應用場景區辨。'},
+  {id:'w11',range:'3/29-4/4',subj:'科目一',title:'強化學習與五種學習方式綜合比較',detail:'監督/非監督/半監督/強化/自監督五種學習方式情境題綜合練習。'},
+  {id:'w12',range:'4/5-4/11',subj:'科目一',title:'模型評估與過擬合',detail:'過擬合/欠擬合、L1/L2正則化、Dropout、Early Stopping、精確率/召回率、交叉驗證＋科目一完整複習；另含CNN/RNN/LSTM/GRU、自編碼器異常檢測、GAN/VAE/Diffusion Model生成機制、Batch Normalization、AI Agent（ReAct/Task Planner/Tool Executor）、CLIP、差異隱私、提示詞注入多層防禦。歷屆考卷：115年第三次科目一。'},
+  {id:'w13',range:'4/12-4/18',subj:'科目二',title:'No Code/Low Code與常見工具',detail:'No-Code/Low-Code/AutoML判斷原則、常見生成式AI工具地圖、TAIDE、多產業實務應用情境；另含Transformer/自注意力機制、Tokenization/Embedding、Temperature參數、AdamW/LAMB優化器、模型剪枝與量化、遷移學習、BLEU/ROUGE/Perplexity評估指標。'},
+  {id:'w14',range:'4/19-4/25',subj:'科目二',title:'提示工程與RAG',detail:'RAG vs Fine-tuning、PEFT/LoRA、知識蒸餾、Guardrails、提示工程框架。'},
+  {id:'w15',range:'4/26-5/2',subj:'科目二',title:'企業導入評估與風險管理',detail:'AI導入正確順序、資料層面風險源頭處理、TCO/ROI/Token Economics、C2PA/SynthID；另含Agent運作迴圈、工具呼叫與記憶、ReAct與Plan-and-Execute、多代理協作、MCP與A2A、代理風險控管與導入評估；指引補充：導入四階段、RLHF、生成模型、市民開發者。歷屆考卷：115年第二、三次科目二。'},
+  {id:'w16',range:'5/3-5/9',subj:'模考',title:'模考回合一：科目一＋科目二',detail:'兩份50題完整模擬卷（比照正式考試題量），科目一涵蓋週1-12，科目二涵蓋週13-15，各建議計時75分鐘＋逐題檢討。'},
+  {id:'w17',range:'5/10-5/16',subj:'模考',title:'模考回合二：科目一＋科目二＋總複習',detail:'第二組兩份50題完整模擬卷（比照正式考試題量），各建議計時75分鐘＋逐題檢討＋兩科合併總複習提醒。'},
+  {id:'wfinal',range:'5/17-5/22',subj:'考前',title:'考前衝刺與考場準備',detail:'錯題複盤、考場須知確認、心態調整。歷屆考卷：115年第四次兩科。'}
 ];
+
+// 從 17 週地圖跳到對應的教材
+function openFromRoadmap(id) {
+  const navBtn = section => document.querySelector(`.nav-btn[onclick*="'${section}'"]`);
+  if (id === 'wfinal') { showSection('examday', navBtn('examday')); return; }
+  lastActiveWeek = 'week' + id.slice(1);
+  showSection('content', navBtn('content'));
+}
 
 const roadmapList = document.getElementById('roadmapList');
 weeks.forEach((w, i) => {
@@ -578,7 +597,9 @@ weeks.forEach((w, i) => {
       <span class="challenge-title">${w.title}</span>
       <span class="challenge-arrow">▶</span>
     </div>
-    <div class="challenge-body"><p>${w.detail}</p></div>
+    <div class="challenge-body"><p>${w.detail}</p>
+      <button type="button" class="challenge-go" onclick="openFromRoadmap('${w.id}')">${w.id === 'wfinal' ? '前往考前衝刺' : '前往教材'} →</button>
+    </div>
   `;
   roadmapList.appendChild(div);
 });
@@ -738,6 +759,7 @@ function answerQuiz(id, qi, oi, btn) {
   if (hint) hint.classList.add('show');
   qz.answered[qi] = (oi === correctIdx);
   if (isExamQuiz(id)) updateScoreBar(id);
+  recordAnswer(id, questionKey(qz.data[qi].q), oi === correctIdx);
 
   if (Object.keys(qz.answered).length === qz.data.length) {
     finishQuiz(id);
