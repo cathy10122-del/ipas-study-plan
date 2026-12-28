@@ -141,6 +141,7 @@ function showSection(id, btn) {
   }
   if (id === 'review') { setReviewTab(reviewFilter.tab); loadWrong(); loadAllNotesForReview(); }
   if (id === 'notebook') loadNotebook();
+  if (id === 'tracker') renderTracker();
 }
 
 // ===== 週次選單（每週教材集中在一個頁籤內切換） =====
@@ -832,6 +833,8 @@ function renderAttempts(history) {
   const list = document.getElementById('attemptList');
   renderBigExamSummary(history);
   renderExamStatus(history);
+  quizHistory = history || [];
+  renderTracker();
   if (!history || history.length === 0) {
     list.innerHTML = '<div class="empty-state">還沒有作答紀錄，完成上方小考後會自動出現在這裡。</div>';
     return;
@@ -928,14 +931,19 @@ async function loadProgress() {
 }
 
 function renderTracker() {
+  renderPlanStatus();
   trackerList.innerHTML = '';
+  const nowId = currentWeekId();
   weeks.forEach(w => {
     const isDone = completedWeeks.includes(w.id);
     const item = document.createElement('div');
-    item.className = 'tracker-item' + (isDone ? ' done' : '');
+    item.className = 'tracker-item' + (isDone ? ' done' : '') + (w.id === nowId ? ' current' : '');
     item.innerHTML = `
       <div class="tracker-check" onclick="toggleWeek('${w.id}')">${isDone ? '✓' : ''}</div>
-      <div class="tracker-label">${w.title}<div class="tracker-week">${w.range} · ${w.subj}</div></div>
+      <button type="button" class="tracker-label" onclick="openFromRoadmap('${w.id}')">${w.title}
+        <span class="tracker-week">${weekName(w)} · ${w.range} · ${w.subj}${w.id === nowId ? ' · <b>本週</b>' : ''}</span>
+        <span class="tracker-scores">${weekScores(w.id)}</span></button>
+      <span class="tracker-arrow">›</span>
     `;
     trackerList.appendChild(item);
   });
@@ -959,6 +967,7 @@ async function toggleWeek(id) {
 }
 
 loadProgress();
+loadChecklist();
 
 // ===== 新增一份歷屆考卷（data/exam-*.js 呼叫這個函式） =====
 let attemptRefreshTimer = null;

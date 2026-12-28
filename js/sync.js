@@ -69,6 +69,7 @@
     const value = parse(localStorage.getItem(key)) || [];
     if (name === 'ipas_week_progress') { completedWeeks = value; renderTracker(); return; }
     if (name === 'ipas_quiz_history') { renderAttempts(value); return; }
+    if (name === 'ipas_checklist') { checklistDone = value; renderChecklist(); return; }
     if (name === 'ipas_wrong') {
       wrongList = value;
       if (document.getElementById('section-review').classList.contains('active')) renderWrongBoard();

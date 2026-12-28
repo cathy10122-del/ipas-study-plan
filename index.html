@@ -2741,16 +2741,7 @@
     <p class="subtitle">勾選完成的週次，資料會自動保存，下次回來打開這份教材時進度還在。</p>
   </div>
   <div class="content">
-    <div class="backup-box">
-      <div class="backup-title">💾 備份你的便利貼、進度與答題紀錄</div>
-      <p class="backup-desc">便利貼、筆記、錯題、作答紀錄與週次進度會<strong>自動同步到雲端</strong>，用同一個 Google 帳號登入，不同裝置看到的是同一份資料。離線時先存在這台裝置，連上網路後補傳。右下角出現「⚠️ 尚未同步」時，點一下可以看原因。匯出備份仍可當作額外保險；匯入的內容會和雲端合併。</p>
-      <div class="backup-btns">
-        <button class="backup-btn" onclick="exportBackup()">📤 匯出備份</button>
-        <label class="backup-btn" for="importFileInput" style="margin:0;">📥 匯入備份</label>
-        <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)">
-      </div>
-      <div id="backupMsg" class="backup-msg"></div>
-    </div>
+    <div class="plan-status" id="planStatus"></div>
     <div class="progress-summary">
       <div>
         <div style="font-size:.75rem;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem;">整體完成度</div>
@@ -2759,6 +2750,16 @@
       <div class="progress-outer"><div class="progress-inner" id="pctBar" style="width:0%;"></div></div>
     </div>
     <div id="trackerList"></div>
+    <div class="backup-box">
+      <div class="backup-title">💾 備份你的便利貼、進度與答題紀錄</div>
+      <p class="backup-desc">便利貼、筆記、錯題、作答紀錄、考前清單與週次進度會<strong>自動同步到雲端</strong>，用同一個 Google 帳號登入，不同裝置看到的是同一份資料。離線時先存在這台裝置，連上網路後補傳。右下角出現「⚠️ 尚未同步」時，點一下可以看原因。匯出備份仍可當作額外保險；匯入的內容會和雲端合併。</p>
+      <div class="backup-btns">
+        <button class="backup-btn" onclick="exportBackup()">📤 匯出備份</button>
+        <label class="backup-btn" for="importFileInput" style="margin:0;">📥 匯入備份</label>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </div>
+      <div id="backupMsg" class="backup-msg"></div>
+    </div>
   </div>
 </section>
 
@@ -2767,31 +2768,44 @@
   <div class="chapter-header" style="background:#f9e8e2;">
     <span class="chapter-label">Final Sprint</span>
     <h2>考前衝刺與應試技巧</h2>
-    <p class="subtitle">週16-17及考前最後幾天的具體行動建議。</p>
+    <p class="subtitle">模考兩週、最後一週和考試當天要做的事。</p>
   </div>
   <div class="content">
-    <h3 class="section-h">週16-17：兩回合完整模擬考（各科目各兩份）</h3>
+    <div class="filter-row">
+      <button type="button" class="backup-btn" onclick="goToWrongBook()">📕 錯題本</button>
+      <button type="button" class="backup-btn" onclick="goToNoteSection('cheatsheet')">📋 指引速查表</button>
+      <button type="button" class="backup-btn" onclick="showSection('pastexams', document.querySelectorAll('.nav-btn')[4])">📝 歷屆真題</button>
+    </div>
+
+    <h3 class="section-h">週16-17：兩回合完整模擬考</h3>
     <ul class="body-list">
-      <li><strong>週16（回合一）</strong>：科目一＋科目二各一份完整模擬卷（我會依照官方公告試題風格出題），各計時75分鐘作答，考後逐題檢討，把錯的題目對應回對應週次的哪個主題，回頭補強。</li>
-      <li><strong>週17（回合二）</strong>：換一組全新題目，科目一＋科目二再各做一份完整模擬卷，同樣逐題檢討；接著做一次兩科合併的總複習，把兩科的高頻考點整理成一張最終筆記，並比對回合一到回合二的正確率是否有進步。</li>
+      <li><strong>週16（回合一）</strong>：科目一、科目二各一份完整模擬卷，各計時 75 分鐘。考後逐題檢討，答錯的題目會自動收進錯題本，照著回頭補強。</li>
+      <li><strong>週17（回合二）</strong>：換一組題目，兩科各再做一份。整理一張兩科高頻考點的最終筆記，並比對兩回合的正確率有沒有進步。</li>
     </ul>
+
+    <h3 class="section-h">最後一週（5/17～5/22）清單</h3>
+    <div class="exit-box" id="checkWeek"></div>
+
+    <h3 class="section-h">考試當天清單</h3>
+    <div class="exit-box" id="checkDay"></div>
 
     <h3 class="section-h">應試技巧</h3>
     <div class="card-grid">
       <div class="card"><h3>⏱ 時間分配</h3><p>每科75分鐘、電腦測驗。先掃過全部題目，簡單的先作答，情境題較長的先標記，最後再回頭處理，避免卡在單一題耗時過久。</p></div>
       <div class="card"><h3>📖 長題幹閱讀</h3><p>考題偏情境題、題幹長，作答前先看題目「問的是什麼」再回頭讀情境，減少被細節干擾。</p></div>
-      <div class="card"><h3>🧮 平均及格制</h3><p>若同時報考兩科，兩科平均70分、單科不低於60分即算及格。若科目一較弱，科目二盡量拿高分平衡，但不能低於60。</p></div>
-      <div class="card"><h3>🪪 考場須知</h3><p>攜帶有照片的身分證件，開考20分鐘內可入場、30分鐘內不得離場，考試採電腦作答，不用自備設備。</p></div>
+      <div class="card"><h3>🧮 及格條件</h3><p><strong>兩科一起報</strong>：平均 70 分，且單科不低於 60 分。<br><strong>分開報</strong>：每科都要 70 分；單科達 70 分可保留三年。</p></div>
+      <div class="card"><h3>🪪 考場須知</h3><p>身分證件要有照片和身分證字號、且是正本。開考 20 分鐘後不得入場，30 分鐘內不得離場。手機關機，飲水和食物不能帶入。電腦作答。（依 115 年簡章，116 年公告後請再核對）</p></div>
     </div>
 
     <div class="key-insight">
       <div class="ki-label">最後提醒</div>
-      <p>科目一的難點不是記憶量大，而是「情境轉換」的能力——這需要反覆練習情境題才能培養出直覺。與其考前硬塞新名詞，不如把週16-17模擬考錯的題目吃透，那些才是你真正的弱點。</p>
+      <p>科目一的難點不是記憶量大，而是「情境轉換」的能力——這需要反覆練習情境題才能培養出直覺。與其考前硬塞新名詞，不如把錯題本裡的題目吃透，那些才是你真正的弱點。</p>
     </div>
   </div>
 </section>
 
 <script src="js/review.js"></script>
+<script src="js/plan.js"></script>
 <script src="js/app.js"></script>
 <!-- 題庫：新增考卷時在這裡加一行 -->
 <script src="data/weeks.js"></script>
