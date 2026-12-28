@@ -591,6 +591,98 @@ function mergeQuiz(...sets) {
   return sets.flat().map((x, i) => ({ ...x, q: x.q.replace(/^\d+\.\s*/, (i + 1) + '. ') }));
 }
 
+// ===== 模考與歷屆真題的計分 =====
+const MOCK_PAIR = { mock2:'mock4', mock4:'mock2', mock5:'mock3', mock3:'mock5' };
+const isExamQuiz = id => /^e\d+_[12]$/.test(id) || id in MOCK_PAIR;
+const pairOf = id => MOCK_PAIR[id] || id.replace(/_([12])$/, (m, n) => '_' + (3 - n));
+const subjectOf = id => (/_1$/.test(id) || id === 'mock2' || id === 'mock5') ? '科目一' : '科目二';
+let lastHistory = [];
+
+function setupScoreUI(id) {
+  const qz = quizRegistry[id];
+  const container = document.getElementById(qz.containerId);
+  if (!document.getElementById('examStatus-' + id)) {
+    const status = document.createElement('div');
+    status.className = 'exam-status';
+    status.id = 'examStatus-' + id;
+    container.before(status);
+  }
+  const bar = document.createElement('div');
+  bar.className = 'score-bar';
+  bar.innerHTML = `<span id="scoreText-${id}"></span><button type="button" class="score-submit" id="scoreSubmit-${id}" onclick="submitExam('${id}')">交卷計分</button>`;
+  container.prepend(bar);
+  updateScoreBar(id);
+  renderExamStatus(lastHistory);
+}
+
+function updateScoreBar(id) {
+  const qz = quizRegistry[id];
+  const total = qz.data.length;
+  const answers = Object.values(qz.answered);
+  const correct = answers.filter(v => v).length;
+  const done = qz.submitted ? total - qz.skipped : answers.length;
+  const text = document.getElementById('scoreText-' + id);
+  if (!text) return;
+  text.innerHTML = `已答 ${done}/${total}　答對 ${correct}　<strong>${Math.round(correct / total * 100)} 分</strong>`;
+  const btn = document.getElementById('scoreSubmit-' + id);
+  btn.disabled = qz.submitted;
+  if (qz.submitted) btn.textContent = '已交卷';
+}
+
+function submitExam(id) {
+  const qz = quizRegistry[id];
+  if (qz.submitted) return;
+  const btn = document.getElementById('scoreSubmit-' + id);
+  const left = qz.data.length - Object.keys(qz.answered).length;
+  // 還有沒答的題目時，要按兩次才交卷，避免誤觸
+  if (left > 0 && !btn.dataset.armed) {
+    btn.dataset.armed = '1';
+    btn.textContent = `${left} 題未答算錯，再按一次交卷`;
+    setTimeout(() => { if (!qz.submitted && btn.isConnected) { delete btn.dataset.armed; btn.textContent = '交卷計分'; } }, 5000);
+    return;
+  }
+  qz.data.forEach((item, qi) => {
+    if (qz.answered[qi] !== undefined) return;
+    qz.answered[qi] = false;
+    const box = document.getElementById(`note-${id}-${qi}-0`).closest('.quiz-box');
+    box.querySelectorAll('.quiz-opt')[item.ans].classList.add('correct');
+    document.getElementById(`note-${id}-${qi}-${item.ans}`).classList.add('show', 'correct-note');
+  });
+  finishQuiz(id, left);
+  document.getElementById(qz.summaryId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function examVerdict(pct) {
+  if (pct >= 70) return '達到單科 70 分。';
+  if (pct >= 60) return `兩科一起報時，另一科要 ${140 - pct} 分以上，平均才到 70。`;
+  return '低於單科 60 分門檻。';
+}
+
+function renderExamStatus(history) {
+  lastHistory = history || [];
+  Object.keys(quizRegistry).filter(isExamQuiz).forEach(id => {
+    const el = document.getElementById('examStatus-' + id);
+    if (!el) return;
+    const mine = lastHistory.filter(r => r.id === id);
+    if (!mine.length) {
+      el.innerHTML = '<div>還沒有分數。答完全部題目，或按「交卷計分」就會記下來。</div>';
+      return;
+    }
+    const last = mine[mine.length - 1];
+    const best = Math.max(...mine.map(r => r.pct));
+    const date = new Date(last.date).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+    const otherId = pairOf(id);
+    const other = lastHistory.filter(r => r.id === otherId).pop();
+    let pair = `${subjectOf(otherId)}完成後，這裡會算兩科平均。`;
+    if (other) {
+      const avg = (last.pct + other.pct) / 2;
+      const ok = avg >= 70 && Math.min(last.pct, other.pct) >= 60;
+      pair = `和${subjectOf(otherId)}最新的 ${other.pct} 分平均 ${avg} 分：<strong class="${ok ? 'ok' : 'ng'}">${ok ? '達合格標準' : '未達合格標準'}</strong>`;
+    }
+    el.innerHTML = `<div>上次 <strong>${last.pct} 分</strong>（${date}）　最高 ${best} 分　共 ${mine.length} 次</div><div>${pair}</div>`;
+  });
+}
+
 function registerQuiz(id, label, data, containerId, summaryId, pctId, msgId) {
   quizRegistry[id] = { label, data, containerId, summaryId, pctId, msgId, answered: {} };
   renderQuizById(id);
@@ -613,6 +705,9 @@ function renderQuizById(id) {
     box.innerHTML = `<div class="quiz-q">${item.q}</div>${optsHtml}`;
     container.appendChild(box);
   });
+  qz.submitted = false;
+  qz.skipped = 0;
+  if (isExamQuiz(id)) setupScoreUI(id);
   const summaryEl = document.getElementById(qz.summaryId);
   if (summaryEl) summaryEl.classList.remove('show','pass','warn','fail');
 }
@@ -642,14 +737,18 @@ function answerQuiz(id, qi, oi, btn) {
   const hint = document.getElementById(`hint-${id}-${qi}`);
   if (hint) hint.classList.add('show');
   qz.answered[qi] = (oi === correctIdx);
+  if (isExamQuiz(id)) updateScoreBar(id);
 
   if (Object.keys(qz.answered).length === qz.data.length) {
     finishQuiz(id);
   }
 }
 
-function finishQuiz(id) {
+function finishQuiz(id, skipped = 0) {
   const qz = quizRegistry[id];
+  if (qz.submitted) return;
+  qz.submitted = true;
+  qz.skipped = skipped;
   const total = qz.data.length;
   const correct = Object.values(qz.answered).filter(v => v).length;
   const pct = Math.round((correct / total) * 100);
@@ -667,7 +766,11 @@ function finishQuiz(id) {
     summary.classList.add('fail');
     msg = `答對 ${correct}/${total} 題，低於70%目標，建議回頭看一下本週教材的「陷阱」區塊，抓一下判斷情境題的邏輯後再重考一次。`;
   }
-  document.getElementById(qz.pctId).textContent = pct + '%';
+  if (isExamQuiz(id)) {
+    msg = `答對 ${correct}/${total} 題${skipped ? `（${skipped} 題未答）` : ''}。${examVerdict(pct)}`;
+    updateScoreBar(id);
+  }
+  document.getElementById(qz.pctId).textContent = isExamQuiz(id) ? pct + ' 分' : pct + '%';
   document.getElementById(qz.msgId).textContent = msg;
   saveAttempt({ id, label: qz.label, correct, total, pct, date: new Date().toISOString() });
 }
@@ -706,6 +809,7 @@ async function loadAttempts() {
 function renderAttempts(history) {
   const list = document.getElementById('attemptList');
   renderBigExamSummary(history);
+  renderExamStatus(history);
   if (!history || history.length === 0) {
     list.innerHTML = '<div class="empty-state">還沒有作答紀錄，完成上方小考後會自動出現在這裡。</div>';
     return;
