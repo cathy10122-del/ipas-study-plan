@@ -2742,13 +2742,22 @@
   </div>
   <div class="content">
     <div class="plan-status" id="planStatus"></div>
-    <div class="progress-summary">
-      <div>
-        <div style="font-size:.75rem;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem;">整體完成度</div>
-        <div class="progress-pct" id="pctText">0%</div>
-      </div>
-      <div class="progress-outer"><div class="progress-inner" id="pctBar" style="width:0%;"></div></div>
+    <div class="chart-card ring-card">
+      <div class="ring-box" id="ringChart"></div>
+      <div class="meter-box" id="groupMeters"></div>
     </div>
+    <div class="chart-card">
+      <div class="chart-title">17 週進度格</div>
+      <div class="week-grid" id="weekGrid"></div>
+      <div class="chart-legend"><span><i class="k done">✓</i>已完成</span><span><i class="k now">●</i>本週</span><span><i class="k late">!</i>過期未勾</span><span><i class="k todo"></i>未開始</span></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">每週小考分數（最近一次）</div>
+      <div class="score-chart"><div class="score-line"><span>70</span></div><div class="score-bars" id="scoreBars"></div></div>
+      <div class="chart-legend"><span><i class="k pass"></i>70 分以上</span><span><i class="k low"></i>未達 70</span><span>橫軸是週次</span></div>
+      <div class="score-readout" id="scoreReadout"></div>
+    </div>
+    <h3 class="section-h">各週清單</h3>
     <div id="trackerList"></div>
     <div class="backup-box">
       <div class="backup-title">💾 備份你的便利貼、進度與答題紀錄</div>
@@ -2821,6 +2830,7 @@
 <script src="data/exam-115-3-2.js"></script>
 <script src="data/exam-115-4-1.js"></script>
 <script src="data/exam-115-4-2.js"></script>
+<script src="js/router.js"></script>
 
 </div><!-- /#appContent -->
 

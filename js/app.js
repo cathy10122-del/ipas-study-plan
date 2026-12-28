@@ -947,9 +947,7 @@ function renderTracker() {
     `;
     trackerList.appendChild(item);
   });
-  const pct = Math.round((weeks.filter(w => completedWeeks.includes(w.id)).length / weeks.length) * 100);
-  document.getElementById('pctText').textContent = pct + '%';
-  document.getElementById('pctBar').style.width = pct + '%';
+  renderCharts();
 }
 
 async function toggleWeek(id) {

@@ -9,6 +9,7 @@
 | js/sync.js | 雲端同步 |
 | js/review.js | 錯題本、便利貼標籤、筆記分類 |
 | js/plan.js | 進度追蹤、考試日期倒數、考前清單 |
+| js/router.js | 每一頁的網址（#名稱）與上一頁 |
 | data/weeks.js | 每週小考 |
 | data/guide-supplement.js | 指引補充題目，以及第4、8、12、13、15週併題後的小考 |
 | data/mocks.js | 模擬考 |

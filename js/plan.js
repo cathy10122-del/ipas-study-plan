@@ -118,3 +118,73 @@ function goToWrongBook() {
   setReviewTab('wrong');
   showSection('review', document.querySelector(`.nav-btn[onclick*="'review'"]`));
 }
+
+// ---------- 進度圖表 ----------
+const PROGRESS_GROUPS = [
+  ['科目一', w => /^w\d+$/.test(w.id) && Number(w.id.slice(1)) <= 12],
+  ['科目二', w => ['w13', 'w14', 'w15'].includes(w.id)],
+  ['模考與考前', w => ['w16', 'w17', 'wfinal'].includes(w.id)]
+];
+
+function weekState(w) {
+  if (completedWeeks.includes(w.id)) return 'done';
+  if (w.id === currentWeekId()) return 'now';
+  return weekSpan(w).end < new Date() ? 'late' : 'todo';
+}
+
+function shortWeek(w) {
+  if (w.id === 'w1') return '1-2';
+  return w.id === 'wfinal' ? '考前' : w.id.slice(1);
+}
+
+function renderRing() {
+  const done = list => list.filter(w => completedWeeks.includes(w.id)).length;
+  const pct = Math.round(done(weeks) / weeks.length * 100);
+  const c = 2 * Math.PI * 42;
+  document.getElementById('ringChart').innerHTML = `
+    <svg viewBox="0 0 100 100" role="img" aria-label="整體完成 ${pct}%">
+      <circle cx="50" cy="50" r="42" class="ring-track"/>
+      ${pct ? `<circle cx="50" cy="50" r="42" class="ring-fill" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 50 50)"/>` : ''}
+      <text x="50" y="52" class="ring-pct">${pct}%</text><text x="50" y="66" class="ring-sub">${done(weeks)} / ${weeks.length} 項</text>
+    </svg>`;
+  document.getElementById('groupMeters').innerHTML = PROGRESS_GROUPS.map(([name, match]) => {
+    const list = weeks.filter(match);
+    return `<div class="meter"><div class="meter-head"><span>${name}</span><span>${done(list)} / ${list.length}</span></div>
+      <div class="meter-track"><div style="width:${done(list) / list.length * 100}%"></div></div></div>`;
+  }).join('');
+}
+
+function renderWeekGrid() {
+  const mark = { done: '✓', now: '●', late: '!', todo: '' };
+  const text = { done: '已完成', now: '本週', late: '已過期未勾', todo: '未開始' };
+  document.getElementById('weekGrid').innerHTML = weeks.map(w =>
+    `<button type="button" class="week-tile ${weekState(w)}${w.id === currentWeekId() ? ' this-week' : ''}" onclick="openFromRoadmap('${w.id}')" title="${weekName(w)}：${w.title}（${text[weekState(w)]}）">
+      <span>${shortWeek(w)}</span><i>${mark[weekState(w)]}</i></button>`).join('');
+}
+
+function latestScore(quiz) {
+  return quizHistory.filter(r => r.id === quiz).sort((a, b) => String(a.date).localeCompare(String(b.date))).pop();
+}
+
+function showScore(text) { document.getElementById('scoreReadout').textContent = text; }
+
+// 每週小考最近一次分數（第1-15週；模考和歷屆在「答題分析」）
+function renderScoreChart() {
+  const rows = weeks.filter(w => /^w\d+$/.test(w.id) && Number(w.id.slice(1)) <= 15)
+    .map(w => ({ w, r: latestScore('week' + w.id.slice(1)) }));
+  const taken = rows.filter(x => x.r);
+  const passed = taken.filter(x => x.r.pct >= 70).length;
+  document.getElementById('scoreBars').innerHTML = rows.map(({ w, r }) => {
+    const info = r ? `${weekName(w)}小考：${r.pct}%（答對 ${r.correct}/${r.total}）` : `${weekName(w)}小考：還沒作答`;
+    return `<button type="button" class="score-col" onclick="showScore('${info}')" onmouseenter="showScore('${info}')" aria-label="${info}">
+      <span class="score-plot">${r ? `<span class="score-fill${r.pct < 70 ? ' low' : ''}" style="height:${r.pct}%">${r.pct < 70 ? `<em>${r.pct}</em>` : ''}</span>` : ''}</span>
+      <span class="score-x">${shortWeek(w)}</span></button>`;
+  }).join('');
+  showScore(taken.length ? `已作答 ${taken.length} 週，${passed} 週達 70 分。點長條看分數。` : '做完每週小考後，分數會出現在這裡。');
+}
+
+function renderCharts() {
+  renderRing();
+  renderWeekGrid();
+  renderScoreChart();
+}
